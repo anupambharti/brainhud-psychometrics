@@ -24,3 +24,6 @@ sessions.csv
 raw_trials.csv
 sessions.json
 raw_trials.json
+
+# OpenNeuro raw inputs (pinned snapshots are downloaded locally)
+Validation/python/data/

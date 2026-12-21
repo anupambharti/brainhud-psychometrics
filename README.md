@@ -33,7 +33,7 @@ flowchart TD
 | --- | --- |
 | `Packages/BrainHUDCore` | Deterministic offline Swift psychometrics, timing, benchmark statistics, export, and XCTest |
 | `App/BrainHUD` | Native iPhone app with a local package dependency and Xcode project |
-| `Validation/python` | Reserved for OpenNeuro and Monte Carlo validation |
+| `Validation/python` | Pinned OpenNeuro and Monte Carlo validation pipeline |
 | `Backend/cloud-run-aura-proxy` | Reserved for the optional future Cloud Run AURA integration |
 
 ## Build and test
@@ -115,4 +115,43 @@ Sessions are stored locally in SwiftData with complete file protection. Optional
 
 ## Validation
 
-The current package tests cover filtering boundaries, structural missingness and the completion gate, seven-day baseline arithmetic and z-scores, Mental Battery bounds, seeded ex-Gaussian recovery, benchmark math, and anonymous exports. Future validation scripts and a preprint DOI will be added as the study progresses.
+The Swift package tests cover filtering boundaries, structural missingness and the completion gate, seven-day baseline arithmetic and z-scores, Mental Battery bounds, seeded ex-Gaussian recovery, benchmark math, and anonymous exports.
+
+### Reproduce Tables 2 and 3
+
+Run the following commands from the repository root using Python 3.12.
+
+```sh
+cd Validation/python
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python validate_brainhud.py --replicates 100 --workers 10
+```
+
+The script uses pinned OpenNeuro versions, writes summaries under `Validation/results/`, and checks each CSV for empty fields and unexpected non-finite values. The raw snapshots and virtual environment are ignored by Git. The downloader selects only relevant PVT event tables, task/participant/session metadata, and the small mandatory BIDS documentation retrieved by openneuro-py. Imaging, EEG, derivatives, and sourcedata are excluded. Use `--skip-download` to reuse the pinned local cache.
+
+### Table 3 — Secondary empirical analysis
+
+- Stockholm Sleepy Brain, [ds000201 v1.0.3](https://doi.org/10.18112/openneuro.ds000201.v1.0.3). The event files alternate stimulus onset and response-time rows. The participant dictionary identifies `Sl_cond` as the randomized sleep-deprivation session (1 or 2). That field determines condition membership. The 171 eligible PVT sessions cover 85 complete pairs and one unpaired session. Table 3 and the paired tests use complete pairs.
+- EPOC, [ds007605 v1.0.3](https://doi.org/10.18112/openneuro.ds007605.v1.0.3). The main block contains 50 `Trial start` and `BP` marker pairs per participant, following an initial practice block. All 97 available PVT recordings pass the eligibility gate. The median absolute difference between reconstructed raw mean RT and the participant table's published mean is 0.045 ms.
+- Multisensory Flicker, [ds006222 v1.0.1](https://doi.org/10.18112/openneuro.ds006222.v1.0.1). The pinned release includes 69 participants and 70 EEG event files with columns onset, duration, sample, and value. An audit found 20,116 adjacent stimulus-on/off pairs with a median separation of 203.125 ms, consistent with the study's programmed 200 ms red-dot exposure. The separate PsychoPy reaction-key latencies required by the authors' behavioral analysis are absent from the released files. The evidence is the [published task protocol](https://doi.org/10.1162/IMAG.a.1229) and the [authors' behavioral data-loading code](https://github.com/singerlabgt/FlickerEEGAttention_HealthyAdults_Manuscript/blob/main/Behavior%20Analysis/dataframe_creation.py). The two quartile rows therefore report n=0 analyzable reaction-time records and explicit `unavailable` metrics.
+
+With genuine original flicker behavior logs, `--flicker-trials path/to/trials.tsv` enables the early-versus-late analysis. Supply one complete ordered PVT visit per participant in a TSV or CSV with columns `participant_id`, `session_id`, `trial_index`, `response_time`, and `trial_outcome` (hit, premature, or miss). Preserve missed and premature trials and leave their unrecorded RTs empty. IDs must match the OpenNeuro participant metadata. The first and last floor(N/4) original trials constitute the two quartiles, and the eligibility gate is applied separately. The optional input is outside the pinned public release and needs its own provenance.
+
+All available RTs are converted to milliseconds when the median is below 10. Sessions use the BrainHUD filter (150–2,000 ms inclusive), ≥80% validity threshold, population CV, and SciPy ex-Gaussian MLE. Descriptive KS D and nominal p-values are computed against the fitted distributions. Since each KS test reuses its fitting sample, interpret the p-values descriptively. Across-subject summaries use sample SD.
+
+The crossover visits lack a seven-day longitudinal history. Mental Battery scores therefore use the eligible rested condition as a retrospective single-session reference (score 80) and the exact BrainHUD weights and dispersion floors for the sleep-deprived condition. The analogous early reference is used for flicker if original trials become available. EPOC's single baseline sessions receive the normal first-session reference score of 80. Paired comparisons report Cohen's d_z (mean within-person difference divided by its sample SD), two-sided paired t-tests and Wilcoxon signed-rank tests, with follow-up minus reference as the direction. P-values are unadjusted exploratory statistics.
+
+The outputs are [Table 3](Validation/results/table3_openneuro_validation.csv), [subject/session metrics](Validation/results/openneuro_subject_metrics.csv), and [paired comparisons](Validation/results/openneuro_paired_comparisons.csv).
+
+### Table 2 — Monte Carlo longitudinal validation
+
+The fixed seed is 20261221. Each replicate generates all 168,000 scheduled trials (50 participants × 42 days × two sessions × 40 trials). The committed run uses 100 replicates per condition (50.4 million scheduled trials). The latent baseline is ex-Gaussian μ=260 ms, σ=35 ms, τ=40 ms. Participant-level Gaussian random shifts have SDs of 20 ms for μ and 10 ms for τ. Practice adds 25 exp(−day/7) ms to μ. The randomly assigned circadian nadir session adds 15 ms to μ and 8 ms to τ. Sleep debt occurs on 25% of participant-days, with a uniform 30–90 ms τ spike on those days. The same latent replicates are used for each condition with independent error/attrition draws.
+
+The noisy conditions independently replace 5% of trials with uniform 50–149 ms anticipations and 3% with uniform 2,001–3,000 ms timeouts. Attrition is participant-level monotone dropout with probabilities 15% and 30%, with a uniform dropout day from day 7 to day 41 (zero-indexed). Thus the percentages refer to participants leaving, and the fraction of absent scheduled sessions is smaller. Absent sessions and invalid trials are excluded without RT imputation. Eligible sessions use the preceding fourteen half-day slots as the seven-day rolling baseline, with population SD floors and the documented Mental Battery formula.
+
+The efficient per-session maximum-likelihood optimizer uses the same ex-Gaussian density as SciPy exponnorm, analytic gradients in standardized coordinates, method-of-moments initialization, and bounded positive scale parameters. Failed fits are retried with SciPy's MLE. Recovery compares estimated τ to the individual session's simulated true τ. Bias is averaged across replicates and RMSE is the square root of the mean replicate MSE.
+
+Power is the percentage of replicates with a two-sided Wald p-value below 0.05 for the sleep-debt indicator in a maximum-likelihood random-intercept mixed-effects model (participant grouping), controlling for circadian nadir, practice, and an independent standard-normal null predictor. Separate models use estimated τ and raw mean RT as outcomes. The τ model's null-predictor rejection rate estimates empirical false positives. A failed or singular initial L-BFGS fit is retried with Powell optimization, and unresolved failures abort the pipeline. All completed replicates are retained. The simulated study design yields high power for both measures.
+
+The output is [Table 2](Validation/results/table2_monte_carlo.csv). The preprint DOI and the missing flicker behavioral observations remain pending.

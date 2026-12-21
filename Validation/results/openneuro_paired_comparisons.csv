@@ -1,0 +1,5 @@
+dataset,comparison,outcome,n_pairs,mean_paired_difference,cohens_dz,paired_t_p,wilcoxon_p
+ds000201,Sleep-Deprived minus Rested,mu_ms,85,2.01491623,0.0972686832,0.372403036,0.691699665
+ds000201,Sleep-Deprived minus Rested,cv,85,0.00279603632,0.0228523731,0.833640628,0.876385702
+ds000201,Sleep-Deprived minus Rested,mental_battery,85,-2.59953225,-0.15150089,0.166162465,0.363167114
+ds000201,Sleep-Deprived minus Rested,tau_ms,85,0.358075462,0.0165661998,0.878975263,0.484620035

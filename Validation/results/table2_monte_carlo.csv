@@ -1,0 +1,4 @@
+simulated_condition,replicates,tau_recovery_bias_ms,tau_recovery_rmse_ms,lmm_power_tau_pct,lmm_power_raw_rt_pct,empirical_false_positive_rate_pct
+0% Attrition (Ideal),100,-4.14516027,20.6559247,100,100,3
+15% Attrition + Mobile Noise,100,-4.56402706,21.7067858,100,100,3
+30% Attrition + Mobile Noise,100,-4.54575291,21.7253657,100,100,3
