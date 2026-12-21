@@ -8,23 +8,31 @@ struct BrainHUDApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if let store {
-                    RootView(store: store, sleep: sleep)
-                } else if let storageError {
-                    VStack(spacing: 18) {
-                        Image(systemName: "externaldrive.badge.exclamationmark").font(.largeTitle)
-                        Text("Research storage unavailable").font(.title2.bold())
-                        Text(storageError).foregroundStyle(HUD.subdued).multilineTextAlignment(.center)
-                        Button("Retry", action: openStore).buttonStyle(PrimaryButton())
-                    }.padding(24)
-                } else {
-                    ProgressView("Opening BrainHUD")
-                }
+            if ProcessInfo.processInfo.arguments.contains("--auto-benchmark") {
+                AutoBenchmarkView()
+            } else {
+                normalContent
             }
-            .hudBackground()
-            .task { if store == nil { openStore() } }
         }
+    }
+
+    private var normalContent: some View {
+        Group {
+            if let store {
+                RootView(store: store, sleep: sleep)
+            } else if let storageError {
+                VStack(spacing: 18) {
+                    Image(systemName: "externaldrive.badge.exclamationmark").font(.largeTitle)
+                    Text("Research storage unavailable").font(.title2.bold())
+                    Text(storageError).foregroundStyle(HUD.subdued).multilineTextAlignment(.center)
+                    Button("Retry", action: openStore).buttonStyle(PrimaryButton())
+                }.padding(24)
+            } else {
+                ProgressView("Opening BrainHUD")
+            }
+        }
+        .hudBackground()
+        .task { if store == nil { openStore() } }
     }
 
     private func openStore() {

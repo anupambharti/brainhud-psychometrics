@@ -85,6 +85,12 @@ final class BrainHUDCoreTests: XCTestCase {
         XCTAssertEqual(result.droppedFramePercent, 100.0 / 3, accuracy: 0.00001)
         XCTAssertEqual(result.timerJitterSDMS, 0, accuracy: 0.00001)
         XCTAssertTrue(result.csv.contains("60 Hz Cap,2,"))
+        let device = BenchmarkDeviceMetadata(deviceModel: "iPhone18,2", iOSVersion: "27.3",
+                                             maxRefreshRateHz: 120, lowPowerModeEnabled: false)
+        let row = HardwareBenchmarkTableRow(device: device, displayMode: "60 Hz Standard", measurement: result)
+        let csv = HardwareBenchmarkTableRow.csv(rows: [row])
+        XCTAssertTrue(csv.hasPrefix("device_model,ios_version,max_refresh_rate_hz,low_power_mode_enabled,device_display_mode,"))
+        XCTAssertTrue(csv.contains("\"iPhone18,2\",27.3,120,false,60 Hz Standard,16.67,25.000000,8.333333,33.333333,0.000000,25.000000"))
     }
 
     func testResearchExportPreservesMissingness() throws {

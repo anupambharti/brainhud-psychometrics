@@ -79,6 +79,32 @@ In the app, open **Settings & Research → Run Hardware Timing Benchmark**. Sele
 | `timer_jitter_sd_ms` | Population SD of successive callback-clock intervals minus successive display-clock intervals |
 | `effective_latency_floor_ms` | Mean observed interval, representing one effective frame period |
 
+### Automated physical-device run
+
+Launch an installed, signed Release build on a paired physical ProMotion iPhone with the argument `--auto-benchmark`. For example:
+
+```sh
+xcrun devicectl device process launch --device <DEVICE_UDID> \
+  --terminate-existing --console com.technoforbes.BrainHUD -- --auto-benchmark
+```
+
+The dedicated foreground screen runs 60 Hz Standard followed by 120 Hz ProMotion, with 10,000 measured intervals per mode. It disables idle sleep during measurement, restores the previous idle timer setting afterward, and aborts on interruption. Low Power Mode must be off. The automation rejects a simulator and a display reporting less than 120 Hz.
+
+The app writes both completed rows to `Documents/hardware_benchmark.csv` and emits the identical CSV between `===CSV_START===` and `===CSV_END===` on stdout. The automatic export includes the physical device hardware identifier, iOS version, maximum display refresh rate, and Low Power Mode status. The Table 1 schema uses `device_display_mode`, `target_interval_ms`, `observed_interval_mean_ms`, `observed_interval_sd_ms`, `dropped_frame_rate_pct`, `software_timer_jitter_sd_ms`, and `effective_latency_floor_ms`, defined as above.
+
+Retrieve a completed run with:
+
+```sh
+mkdir -p Validation/results
+xcrun devicectl device copy from --device <DEVICE_UDID> \
+  --domain-type appDataContainer \
+  --domain-identifier com.technoforbes.BrainHUD \
+  --source Documents/hardware_benchmark.csv \
+  --destination Validation/results/hardware_benchmark.csv
+```
+
+The first physical-device run is preserved in [Validation/results/hardware_benchmark.csv](Validation/results/hardware_benchmark.csv). It was collected on an iPhone 17 Pro Max (iPhone18,2), iOS 27.3, on December 21, 2026, using the signed Release build with Low Power Mode disabled. Both modes completed 10,000 measured intervals. The app-container CSV was verified against the console export.
+
 Adaptive refresh and system scheduling can affect the estimated missing target-frame percentage. Record device model, OS version, power mode, and thermal conditions alongside physical-device runs. A display link measures software/display scheduling cadence. Actual glass onset or physical touch-to-photon latency requires external instrumentation. Simulator measurements should be kept out of the paper's physical hardware table.
 
 ## Research export and privacy

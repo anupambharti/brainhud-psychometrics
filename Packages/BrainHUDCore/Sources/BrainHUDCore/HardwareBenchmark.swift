@@ -25,7 +25,10 @@ public struct FrameMeasurements: Sendable {
     private var intervals: [Double] = []
     private var jitter: [Double] = []
 
-    public init() {}
+    public init(capacity: Int = 0) {
+        intervals.reserveCapacity(capacity)
+        jitter.reserveCapacity(capacity)
+    }
     public var count: Int { intervals.count }
 
     public mutating func append(displayTimestamp: Double, timerTimestamp: Double) {
@@ -53,8 +56,54 @@ public struct FrameMeasurements: Sendable {
     }
 }
 
+public struct BenchmarkDeviceMetadata: Sendable {
+    public let deviceModel: String
+    public let iOSVersion: String
+    public let maxRefreshRateHz: Int
+    public let lowPowerModeEnabled: Bool
+
+    public init(deviceModel: String, iOSVersion: String, maxRefreshRateHz: Int, lowPowerModeEnabled: Bool) {
+        self.deviceModel = deviceModel
+        self.iOSVersion = iOSVersion
+        self.maxRefreshRateHz = maxRefreshRateHz
+        self.lowPowerModeEnabled = lowPowerModeEnabled
+    }
+}
+
+public struct HardwareBenchmarkTableRow: Sendable {
+    public let device: BenchmarkDeviceMetadata
+    public let displayMode: String
+    public let measurement: HardwareBenchmarkResult
+
+    public init(device: BenchmarkDeviceMetadata, displayMode: String, measurement: HardwareBenchmarkResult) {
+        self.device = device
+        self.displayMode = displayMode
+        self.measurement = measurement
+    }
+
+    public static func csv(rows: [Self]) -> String {
+        let header = "device_model,ios_version,max_refresh_rate_hz,low_power_mode_enabled,device_display_mode,target_interval_ms,observed_interval_mean_ms,observed_interval_sd_ms,dropped_frame_rate_pct,software_timer_jitter_sd_ms,effective_latency_floor_ms"
+        let locale = Locale(identifier: "en_US_POSIX")
+        func escape(_ value: String) -> String {
+            guard value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r") else { return value }
+            return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+        }
+        let lines = rows.map { row in
+            let result = row.measurement
+            let metrics = [result.observedMeanMS, result.observedSDMS, result.droppedFramePercent,
+                           result.timerJitterSDMS, result.effectiveLatencyFloorMS]
+            let metadata = [escape(row.device.deviceModel), escape(row.device.iOSVersion),
+                            String(row.device.maxRefreshRateHz), String(row.device.lowPowerModeEnabled),
+                            escape(row.displayMode), String(format: "%.2f", locale: locale, result.targetIntervalMS)]
+            return (metadata + metrics.map { String(format: "%.6f", locale: locale, $0) }).joined(separator: ",")
+        }
+        return ([header] + lines).joined(separator: "\n") + "\n"
+    }
+}
+
 #if os(iOS)
 import Observation
+import UIKit
 
 @MainActor @Observable
 public final class HardwareBenchmarkRunner {
@@ -62,16 +111,19 @@ public final class HardwareBenchmarkRunner {
     public private(set) var frames = 0
     public private(set) var isRunning = false
     public private(set) var result: HardwareBenchmarkResult?
-    private var measurements = FrameMeasurements()
-    private var clock: DisplayClock?
+    @ObservationIgnored private var measurements = FrameMeasurements()
+    @ObservationIgnored private var clock: DisplayClock?
+    @ObservationIgnored private var previousIdleTimerDisabled: Bool?
 
     public init() {}
 
-    public func start(mode: RefreshMode) {
+    public func start(mode: RefreshMode, onCompletion: ((HardwareBenchmarkResult?) -> Void)? = nil) {
         cancel()
         frames = 0
         result = nil
-        measurements = FrameMeasurements()
+        measurements = FrameMeasurements(capacity: Self.frameGoal)
+        previousIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled = true
         isRunning = true
         clock = DisplayClock(mode: mode) { [weak self] display, _, timer in
             guard let self else { return }
@@ -82,6 +134,7 @@ public final class HardwareBenchmarkRunner {
                 self.frames = self.measurements.count
                 self.result = self.measurements.result(mode: mode.rawValue, targetHz: mode.targetHz)
                 self.cancel()
+                onCompletion?(self.result)
             }
         }
         clock?.start()
@@ -91,6 +144,10 @@ public final class HardwareBenchmarkRunner {
         clock?.stop()
         clock = nil
         isRunning = false
+        if let previousIdleTimerDisabled {
+            UIApplication.shared.isIdleTimerDisabled = previousIdleTimerDisabled
+            self.previousIdleTimerDisabled = nil
+        }
     }
 }
 #endif

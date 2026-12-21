@@ -19,6 +19,7 @@ secrets/
 __pycache__/
 *.pyc
 hardware_benchmark.csv
+!Validation/results/hardware_benchmark.csv
 sessions.csv
 raw_trials.csv
 sessions.json
