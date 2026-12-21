@@ -1,0 +1,24 @@
+{
+  "title": "BrainHUD: An Open-Source Mobile Framework for High-Precision Reaction Time Variability, Ex-Gaussian Fatigue Estimation, and Reproducible Validation",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Bharti, Anupam",
+      "affiliation": "Independent Researcher, Bengaluru, Karnataka, India",
+      "orcid": "0009-0001-8420-008X"
+    }
+  ],
+  "keywords": [
+    "cognitive fatigue",
+    "reaction time variability",
+    "ex-Gaussian modeling",
+    "psychomotor vigilance task",
+    "smartphone chronometry",
+    "ecological momentary assessment",
+    "open-source research software",
+    "BrainHUD"
+  ],
+  "description": "BrainHUD is an open-source native Swift/SwiftUI iOS framework for high-precision reaction time variability and experimental ex-Gaussian fatigue estimation, with CACurrentMediaTime() event timing and a physical-device 60 Hz/120 Hz ProMotion benchmark harness. The reproducible Python validation suite analyzes the OpenNeuro ds000201 and ds007605 human psychomotor vigilance task cohorts and runs a 300-replicate longitudinal Monte Carlo linear mixed-effects model simulation. The repository includes the verified benchmark and validation CSVs, source code, and four 300-DPI publication figures with matching vector PDFs."
+}
