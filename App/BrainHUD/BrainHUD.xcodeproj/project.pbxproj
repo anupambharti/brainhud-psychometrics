@@ -1,0 +1,392 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A63CC0BB7E93DB0FE19569F /* OnboardingFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A01A7146071175233B0F59 /* OnboardingFlowView.swift */; };
+		0E13C4C1D56CF5BFCB2A61D5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26EB7E02641B9037BBC68402 /* Assets.xcassets */; };
+		19B1FD24F6D31EC0608B8C41 /* ResearchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A727252CBCF64E09F4AD222 /* ResearchStore.swift */; };
+		22AF3DCD6C6980D7F6D4D05A /* CommandDeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564FA6BDDE731EE257663C7E /* CommandDeckView.swift */; };
+		32653A0C5A08525B7B1CC523 /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD30F9215E219BAA237C897 /* InsightsView.swift */; };
+		3493FAF6406695DFCB5B13ED /* BrainHUDApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0696DFA574401BA4B1392035 /* BrainHUDApp.swift */; };
+		4EA1187FDA599B65B2190BEF /* TaskArenaModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4874485AFFCF4299A2E09013 /* TaskArenaModel.swift */; };
+		58389BB05F3C2B9183BD32EC /* SleepMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D3A675DBB2D5E64CDE475D6 /* SleepMonitor.swift */; };
+		764805B58E256CA6584E8940 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05D0FFC5E6DBB55B4DC39A8 /* Theme.swift */; };
+		AE6C098B3067FAD41A0D31F9 /* BrainHUDCore in Frameworks */ = {isa = PBXBuildFile; productRef = 41A10F9900F567206815DB36 /* BrainHUDCore */; };
+		B0EBF7FF582050483E278990 /* TaskArenaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4BC63FB3AC9E1B1CD86A3D /* TaskArenaView.swift */; };
+		E88840E840896C4EBA7273CE /* SettingsAndResearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EAA3A287F0C4158E954A3A0 /* SettingsAndResearchView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		056DDDB2505F7A0C641C14EF /* BrainHUDCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BrainHUDCore; path = ../../Packages/BrainHUDCore; sourceTree = SOURCE_ROOT; };
+		0696DFA574401BA4B1392035 /* BrainHUDApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrainHUDApp.swift; sourceTree = "<group>"; };
+		0A727252CBCF64E09F4AD222 /* ResearchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchStore.swift; sourceTree = "<group>"; };
+		1D4BC63FB3AC9E1B1CD86A3D /* TaskArenaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskArenaView.swift; sourceTree = "<group>"; };
+		26EB7E02641B9037BBC68402 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2D3A675DBB2D5E64CDE475D6 /* SleepMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepMonitor.swift; sourceTree = "<group>"; };
+		41A01A7146071175233B0F59 /* OnboardingFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowView.swift; sourceTree = "<group>"; };
+		4874485AFFCF4299A2E09013 /* TaskArenaModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskArenaModel.swift; sourceTree = "<group>"; };
+		564FA6BDDE731EE257663C7E /* CommandDeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandDeckView.swift; sourceTree = "<group>"; };
+		6EAA3A287F0C4158E954A3A0 /* SettingsAndResearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAndResearchView.swift; sourceTree = "<group>"; };
+		708A6C47B67C11FBC012E46D /* BrainHUD.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BrainHUD.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B05D0FFC5E6DBB55B4DC39A8 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		BAD30F9215E219BAA237C897 /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8143279AC2586FBF788687EB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE6C098B3067FAD41A0D31F9 /* BrainHUDCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		57218E285EC8F8C61A21BD9A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				056DDDB2505F7A0C641C14EF /* BrainHUDCore */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		5FF6642435F8B63502695B51 = {
+			isa = PBXGroup;
+			children = (
+				BDB2EC95D844AA2A03602A39 /* BrainHUD */,
+				57218E285EC8F8C61A21BD9A /* Packages */,
+				7413603C894E3D156B5A2E12 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7413603C894E3D156B5A2E12 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				708A6C47B67C11FBC012E46D /* BrainHUD.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BDB2EC95D844AA2A03602A39 /* BrainHUD */ = {
+			isa = PBXGroup;
+			children = (
+				26EB7E02641B9037BBC68402 /* Assets.xcassets */,
+				0696DFA574401BA4B1392035 /* BrainHUDApp.swift */,
+				564FA6BDDE731EE257663C7E /* CommandDeckView.swift */,
+				BAD30F9215E219BAA237C897 /* InsightsView.swift */,
+				41A01A7146071175233B0F59 /* OnboardingFlowView.swift */,
+				0A727252CBCF64E09F4AD222 /* ResearchStore.swift */,
+				6EAA3A287F0C4158E954A3A0 /* SettingsAndResearchView.swift */,
+				2D3A675DBB2D5E64CDE475D6 /* SleepMonitor.swift */,
+				4874485AFFCF4299A2E09013 /* TaskArenaModel.swift */,
+				1D4BC63FB3AC9E1B1CD86A3D /* TaskArenaView.swift */,
+				B05D0FFC5E6DBB55B4DC39A8 /* Theme.swift */,
+			);
+			path = BrainHUD;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		029E01CC956024A8D769F34B /* BrainHUD */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EB149288272636A47814826F /* Build configuration list for PBXNativeTarget "BrainHUD" */;
+			buildPhases = (
+				C9F169F5E2FCC85DECA72363 /* Sources */,
+				CEFDE515BD3DEA132B9F65B0 /* Resources */,
+				8143279AC2586FBF788687EB /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BrainHUD;
+			packageProductDependencies = (
+				41A10F9900F567206815DB36 /* BrainHUDCore */,
+			);
+			productName = BrainHUD;
+			productReference = 708A6C47B67C11FBC012E46D /* BrainHUD.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		769E53DBCF3B3AAC78C6CE22 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					029E01CC956024A8D769F34B = {
+						DevelopmentTeam = 9V2V87D3HV;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A734D3C27AD846637D0CD1F3 /* Build configuration list for PBXProject "BrainHUD" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5FF6642435F8B63502695B51;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DDC6A4939F116B76E068008F /* XCLocalSwiftPackageReference "../../Packages/BrainHUDCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7413603C894E3D156B5A2E12 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				029E01CC956024A8D769F34B /* BrainHUD */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CEFDE515BD3DEA132B9F65B0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0E13C4C1D56CF5BFCB2A61D5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C9F169F5E2FCC85DECA72363 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3493FAF6406695DFCB5B13ED /* BrainHUDApp.swift in Sources */,
+				22AF3DCD6C6980D7F6D4D05A /* CommandDeckView.swift in Sources */,
+				32653A0C5A08525B7B1CC523 /* InsightsView.swift in Sources */,
+				0A63CC0BB7E93DB0FE19569F /* OnboardingFlowView.swift in Sources */,
+				19B1FD24F6D31EC0608B8C41 /* ResearchStore.swift in Sources */,
+				E88840E840896C4EBA7273CE /* SettingsAndResearchView.swift in Sources */,
+				58389BB05F3C2B9183BD32EC /* SleepMonitor.swift in Sources */,
+				4EA1187FDA599B65B2190BEF /* TaskArenaModel.swift in Sources */,
+				B0EBF7FF582050483E278990 /* TaskArenaView.swift in Sources */,
+				764805B58E256CA6584E8940 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		14A2AEA2DB7FF1C03A854D2B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_ENTITLEMENTS = BrainHUD/BrainHUD.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9V2V87D3HV;
+				INFOPLIST_FILE = BrainHUD/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.technoforbes.BrainHUD;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8CAD7BDC94027782A959F295 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		8CEF7AF7AC70F1FF6E4A1547 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_ENTITLEMENTS = BrainHUD/BrainHUD.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9V2V87D3HV;
+				INFOPLIST_FILE = BrainHUD/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.technoforbes.BrainHUD;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		FCCB672D66EFF275B4679A65 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A734D3C27AD846637D0CD1F3 /* Build configuration list for PBXProject "BrainHUD" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCCB672D66EFF275B4679A65 /* Debug */,
+				8CAD7BDC94027782A959F295 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EB149288272636A47814826F /* Build configuration list for PBXNativeTarget "BrainHUD" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				14A2AEA2DB7FF1C03A854D2B /* Debug */,
+				8CEF7AF7AC70F1FF6E4A1547 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DDC6A4939F116B76E068008F /* XCLocalSwiftPackageReference "../../Packages/BrainHUDCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/BrainHUDCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		41A10F9900F567206815DB36 /* BrainHUDCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BrainHUDCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 769E53DBCF3B3AAC78C6CE22 /* Project object */;
+}
