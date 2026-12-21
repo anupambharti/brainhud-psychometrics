@@ -1,5 +1,7 @@
 # BrainHUD
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25505502.svg)](https://doi.org/10.5281/zenodo.25505502)
+
 **BrainHUD: Mental Battery Test** is an open-science, on-device iOS research and wellness application for within-person reaction-time and working-memory measurements. Its scientific core is a standalone Swift package, with reproducible tests and machine-readable raw measurements.
 
 BrainHUD is not a medical device. The Mental Battery score is an experimental wellness measure. Psychometric validity and the relationship between performance and sleep remain research questions.
