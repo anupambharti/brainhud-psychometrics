@@ -32,15 +32,14 @@ SESSIONS_PER_DAY = 2
 TRIALS_PER_SESSION = 40
 MIN_RT = 150.0
 MAX_RT = 2000.0
+LAPSE_RT = 500.0
 VALID_THRESHOLD = 0.8
 FLOORS = np.array([20.0, 0.05, 0.05])
 WEIGHTS = np.array([0.4, 0.4, 0.2])
-UNAVAILABLE = "unavailable"
 
 DATASETS = {
     "ds000201": ("1.0.3", ["**/*task-PVT_events.tsv", "**/*_sessions.tsv", "/task-PVT_beh.json"]),
     "ds007605": ("1.0.3", ["**/*task-pvt_events.tsv", "/task-pvt_events.json"]),
-    "ds006222": ("1.0.1", ["**/*task-PVT_events.tsv", "/task-PVT_events.json"]),
 }
 EXCLUDE = [
     "**/*.nii", "**/*.nii.gz", "**/*.eeg", "**/*.bdf", "**/*.edf", "**/*.set",
@@ -54,8 +53,17 @@ CONDITIONS = [
 ]
 TABLE3_CONDITIONS = [
     "ds000201 (Rested)", "ds000201 (Sleep-Deprived)", "ds007605 (EPOC Baseline)",
-    "ds006222 (Early Quartile)", "ds006222 (Late Quartile)",
+    "ds007605 (Early Quartile)", "ds007605 (Late Quartile)",
 ]
+
+
+# ds006222 v1.0.1 is excluded from the empirical analysis because its EEG
+# marker tables lack the PsychoPy reaction-key RT logs. The 2→22 triggers
+# measure the approximately 200 ms stimulus duration. EPOC supplies real RTs.
+FLICKER_EXCLUSION = (
+    "Excluded ds006222 v1.0.1: reaction-key timestamps are unavailable in the public release. "
+    "Time-on-task quartiles use the ds007605 main PVT block."
+)
 
 
 def dataset_root(accession: str) -> Path:
@@ -63,7 +71,7 @@ def dataset_root(accession: str) -> Path:
 
 
 def pvt_event_files(accession: str) -> list[Path]:
-    expected_counts = {"ds000201": 171, "ds007605": 97, "ds006222": 70}
+    expected_counts = {"ds000201": 171, "ds007605": 97}
     pattern = "*task-pvt_events.tsv" if accession == "ds007605" else "*task-PVT_events.tsv"
     files = sorted(dataset_root(accession).rglob(pattern))
     if len(files) != expected_counts[accession]:
@@ -103,28 +111,25 @@ def valid_mask(rt_ms: np.ndarray) -> np.ndarray:
     return np.isfinite(rt_ms) & (rt_ms >= MIN_RT) & (rt_ms <= MAX_RT)
 
 
-def battery_score(current: np.ndarray, history: np.ndarray) -> float:
-    """BrainHUDCore's population-SD baseline, floor, weights, and reference."""
-    if not len(history):
-        return 80.0
-    z = (current - history.mean(axis=0)) / np.maximum(history.std(axis=0), FLOORS)
-    return float(np.clip(80.0 - 15.0 * (z @ WEIGHTS), 0.0, 100.0))
+def compute_mental_battery(z_session: float, cv_session: float, cv_baseline: float,
+                           acc_session: float) -> float:
+    """Paper §4.4, using the observed valid, non-lapse fraction as accuracy."""
+    if not np.isfinite([z_session, cv_session, cv_baseline, acc_session]).all():
+        raise ValueError("Mental Battery inputs must be finite")
+    if cv_baseline <= 0 or cv_session < 0 or not 0 <= acc_session <= 1:
+        raise ValueError("Mental Battery requires a positive baseline CV and accuracy in [0, 1]")
+    penalty = (0.40 * z_session +
+               0.40 * ((cv_session - cv_baseline) / cv_baseline) * 50 +
+               0.20 * (1 - acc_session) * 100)
+    return float(np.clip(100 - penalty, 0, 100))
 
 
-def session_features(row: dict) -> np.ndarray:
-    return np.array([row["mean_rt_ms"], row["cv"], row["timeout_fraction"]])
-
-
-def empirical_metrics(rt_ms: np.ndarray, trial_outcome: np.ndarray | None = None) -> dict | None:
-    """Session statistics for eligible trials; raw nonresponses remain missing."""
+def empirical_metrics(rt_ms: np.ndarray) -> dict | None:
+    """Fit eligible RTs, counting lapses and accuracy over the original trials."""
     rt_ms = np.asarray(rt_ms, dtype=float)
     anticipation = rt_ms < MIN_RT
     timeout = np.isnan(rt_ms) | (rt_ms > MAX_RT)
-    if trial_outcome is not None:
-        anticipation |= trial_outcome == "premature"
-        timeout |= trial_outcome == "miss"
-    timeout &= ~anticipation
-    mask = valid_mask(rt_ms) & ~anticipation & ~timeout
+    mask = valid_mask(rt_ms)
     count = int(mask.sum())
     if not len(rt_ms) or count / len(rt_ms) < VALID_THRESHOLD or count < 8:
         return None
@@ -138,10 +143,16 @@ def empirical_metrics(rt_ms: np.ndarray, trial_outcome: np.ndarray | None = None
     # The nominal KS p-value is descriptive (parameters estimated on these observations).
     ks = stats.kstest(values, "exponnorm", args=(shape, mu, sigma))
     timeout_count = int(timeout.sum())
+    # Retain observed lapses even when a response exceeds the 2-second MLE cutoff.
+    lapses = int((np.isfinite(rt_ms) & (rt_ms > LAPSE_RT)).sum())
+    non_lapses = int((mask & (rt_ms <= LAPSE_RT)).sum())
     return {
         "planned_trials": len(rt_ms), "valid_trials": count, "valid_fraction": count / len(rt_ms),
         "anticipatory_trials": int(anticipation.sum()), "timeout_trials": timeout_count,
-        "timeout_fraction": timeout_count / len(rt_ms), "mean_rt_ms": mean, "sd_rt_ms": sd,
+        "timeout_fraction": timeout_count / len(rt_ms), "lapse_trials": lapses,
+        "lapse_rate_pct": 100 * lapses / len(rt_ms),
+        "valid_non_lapse_trials": non_lapses, "acc_session": non_lapses / len(rt_ms),
+        "mean_rt_ms": mean, "sd_rt_ms": sd,
         "cv": sd / mean, "mu_ms": float(mu), "sigma_ms": float(sigma), "tau_ms": float(tau),
         "ks_D": float(ks.statistic), "ks_p": float(ks.pvalue),
     }
@@ -195,87 +206,114 @@ def epoc_trials(events: pd.DataFrame) -> np.ndarray:
     return to_milliseconds(np.array(times))
 
 
-def flicker_trial_records(path: Path) -> list[dict]:
-    """Analyze supplied genuine PsychoPy trial logs in a documented normalized format.
+def cohort_reference(sessions: pd.DataFrame) -> tuple[float, float, float]:
+    """Mean of eligible session means, their population SD, and mean session CV."""
+    if len(sessions) < 2:
+        raise ValueError("A cohort reference requires at least two eligible sessions")
+    return (float(sessions.mean_rt_ms.mean()), float(sessions.mean_rt_ms.std(ddof=0)),
+            float(sessions.cv.mean()))
 
-    The public EEG release has no button-press latencies. This optional input
-    must retain each trial, including misses and premature responses, in order.
-    Recording fragments from one PVT visit must be joined before use.
-    """
-    trials = pd.read_csv(path, sep="\t" if path.suffix.lower() == ".tsv" else ",")
-    required = {"participant_id", "session_id", "trial_index", "response_time", "trial_outcome"}
-    if not required.issubset(trials.columns):
-        raise ValueError(f"Flicker behavioral log must include {sorted(required)}")
-    participants = pd.read_csv(dataset_root("ds006222") / "participants.tsv", sep="\t")
-    if not set(trials.participant_id).issubset(set(participants.participant_id)):
-        raise ValueError("Flicker behavioral IDs do not match the pinned participant metadata")
-    if trials[["participant_id", "session_id", "trial_index", "trial_outcome"]].isna().any().any():
-        raise ValueError("Trial identifiers and outcomes must be complete")
-    if not set(trials.trial_outcome).issubset({"hit", "miss", "premature"}):
-        raise ValueError("Use the documented hit, miss, and premature PsychoPy outcomes")
-    trials["trial_index"] = pd.to_numeric(trials.trial_index, errors="raise")
-    if not np.isfinite(trials.trial_index).all() or not np.equal(trials.trial_index, np.floor(trials.trial_index)).all():
-        raise ValueError("Flicker trial indices must be finite integers")
-    if trials.duplicated(["participant_id", "session_id", "trial_index"]).any():
-        raise ValueError("Duplicate flicker trial indices")
-    if (trials.groupby("participant_id").session_id.nunique() > 1).any():
-        raise ValueError("Join recording fragments into the original one-hour PVT visit per participant")
+
+def assign_battery_scores(df: pd.DataFrame, indices: pd.Index, reference: tuple[float, float, float],
+                          label: str) -> None:
+    mean_rt, sd_rt, cv = reference
+    if not np.isfinite(reference).all() or sd_rt <= 0 or cv <= 0:
+        raise ValueError(f"Degenerate Mental Battery reference: {label}")
+    df.loc[indices, "baseline_reference"] = label
+    df.loc[indices, "baseline_mean_rt_ms"] = mean_rt
+    df.loc[indices, "baseline_sd_rt_ms"] = sd_rt
+    df.loc[indices, "baseline_cv"] = cv
+    for i in indices:
+        z = (float(df.at[i, "mean_rt_ms"]) - mean_rt) / sd_rt
+        df.loc[i, "z_session"] = z
+        df.loc[i, "mental_battery"] = compute_mental_battery(
+            z, float(df.at[i, "cv"]), cv, float(df.at[i, "acc_session"])
+        )
+
+
+def print_stockholm_audit(audit: pd.DataFrame, metadata: dict) -> None:
+    print(f"Stockholm Sl_cond definition: {metadata['Sl_cond']['Description']}", flush=True)
+    print(f"Parsed {len(audit)} exact Stockholm PVT source filenames:", flush=True)
+    for path in audit.source_file:
+        print(path, flush=True)
+    samples = []
+    complete = audit[audit.paired_included]
+    for participant, group in list(complete.groupby("participant_id", sort=True))[:5]:
+        first = group[group.session_id == "ses-1"].iloc[0]
+        second = group[group.session_id == "ses-2"].iloc[0]
+        samples.append({
+            "subject": participant, "Sl_cond": first.Sl_cond,
+            "ses-1 label": first.condition, "ses-2 label": second.condition,
+            "raw mean RT ses-1 (ms)": first.raw_mean_rt_ms,
+            "raw mean RT ses-2 (ms)": second.raw_mean_rt_ms,
+            "valid mean RT ses-1 (ms)": first.valid_mean_rt_ms,
+            "valid mean RT ses-2 (ms)": second.valid_mean_rt_ms,
+        })
+    print("Five complete crossover mappings:", flush=True)
+    print(pd.DataFrame(samples).to_string(index=False), flush=True)
+
+
+def subject_metrics() -> tuple[pd.DataFrame, pd.DataFrame]:
     records = []
-    for (participant, session), group in trials.groupby(["participant_id", "session_id"], sort=True):
-        ordered = group.sort_values("trial_index", kind="stable")
-        reaction_time = to_milliseconds(pd.to_numeric(ordered.response_time, errors="raise").to_numpy())
-        outcome = ordered.trial_outcome.to_numpy()
-        quartile = len(ordered) // 4
-        if quartile < 8:
-            continue
-        for condition, indices in (("Early Quartile", slice(0, quartile)),
-                                   ("Late Quartile", slice(-quartile, None))):
-            metrics = empirical_metrics(reaction_time[indices], outcome[indices])
-            if metrics is not None:
-                records.append({"dataset": "ds006222", "tag": "1.0.1", "participant_id": participant,
-                                "session_id": session, "condition": condition, **metrics})
-    if not records:
-        raise RuntimeError("Supplied flicker trial file contains no eligible quartiles")
-    return records
-
-
-def subject_metrics(flicker_trials: Path | None = None) -> tuple[pd.DataFrame, str]:
-    records = []
+    stockholm_audit = []
     exclusions = Counter()
     root = dataset_root("ds000201")
     participants = pd.read_csv(root / "participants.tsv", sep="\t").set_index("participant_id")
     metadata = json.loads((root / "participants.json").read_text())
-    if "sleep deprivation before first session" not in metadata["Sl_cond"]["Description"]:
+    description = metadata["Sl_cond"]["Description"]
+    if ("1 = sleep deprivation before first session" not in description or
+            "2 = sleep deprivation before second session" not in description):
         raise ValueError("Stockholm randomization data dictionary changed")
-    if len(participants) != 86:
-        raise ValueError("Stockholm participant metadata count changed")
+    if len(participants) != 86 or not participants.Sl_cond.isin([1, 2]).all():
+        raise ValueError("Stockholm participant metadata or Sl_cond values changed")
+    print(f"Stockholm Sl_cond counts: {participants.Sl_cond.value_counts().sort_index().to_dict()}", flush=True)
     sessions_without_extra_metadata = 0
     for path in pvt_event_files("ds000201"):
         participant, session, *_ = path.stem.split("_")
+        if (path.name != f"{participant}_{session}_task-PVT_events.tsv" or
+                path.parent.name != "beh" or path.parent.parent.name != session or
+                path.parent.parent.parent.name != participant):
+            raise ValueError(f"Unexpected Stockholm PVT path: {path}")
         visit_metadata = pd.read_csv(root / participant / f"{participant}_sessions.tsv", sep="\t")
         if session not in set(visit_metadata.session_id):
             sessions_without_extra_metadata += 1
         randomized_deprived_session = int(participants.loc[participant, "Sl_cond"])
-        if randomized_deprived_session not in (1, 2):
-            raise ValueError(f"Unknown Stockholm condition for {participant}")
         visit = int(session.removeprefix("ses-"))
         if visit not in (1, 2):
             raise ValueError(f"Unexpected Stockholm session label {session}")
         condition = "Sleep-Deprived" if visit == randomized_deprived_session else "Rested"
-        metrics = empirical_metrics(stockholm_trials(pd.read_csv(path, sep="\t")))
+        times = stockholm_trials(pd.read_csv(path, sep="\t"))
+        finite_times = times[np.isfinite(times)]
+        valid_times = times[valid_mask(times)]
+        if not len(finite_times) or not len(valid_times):
+            raise ValueError(f"Unexpected empty Stockholm reaction-time series: {path}")
+        source_file = path.relative_to(HERE.parent.parent).as_posix()
+        metrics = empirical_metrics(times)
+        lapses = int((finite_times > LAPSE_RT).sum())
+        stockholm_audit.append({
+            "participant_id": participant, "Sl_cond": randomized_deprived_session,
+            "session_id": session, "condition": condition, "source_file": source_file,
+            "planned_trials": len(times), "raw_response_count": len(finite_times),
+            "raw_mean_rt_ms": float(finite_times.mean()), "valid_mean_rt_ms": float(valid_times.mean()),
+            "lapse_trials": lapses, "lapse_rate_pct": 100 * lapses / len(times),
+            "eligible": metrics is not None,
+        })
         if metrics is None:
             exclusions[f"ds000201 {condition}"] += 1
             continue
-        records.append({"dataset": "ds000201", "tag": "1.0.3", "participant_id": participant,
-                        "session_id": session, "condition": condition, **metrics})
+        records.append({
+            "dataset": "ds000201", "tag": "1.0.3", "participant_id": participant,
+            "session_id": session, "condition": condition, "source_file": source_file,
+            "first_trial": 1, "last_trial": len(times), **metrics,
+        })
 
     print(f"Stockholm PVT files without matching extra session-metadata rows: {sessions_without_extra_metadata}. "
           "Conditions use documented participant randomization and session labels.", flush=True)
 
     root = dataset_root("ds007605")
     participants = pd.read_csv(root / "participants.tsv", sep="\t").set_index("participant_id")
-    metadata = json.loads((root / "participants.json").read_text())
-    if metadata["pvt_reaction_time"]["Unit"] != "seconds":
+    epoc_metadata = json.loads((root / "participants.json").read_text())
+    if epoc_metadata["pvt_reaction_time"]["Unit"] != "seconds":
         raise ValueError("EPOC participant reaction-time unit changed")
     if len(participants) != 98:
         raise ValueError("EPOC participant metadata count changed")
@@ -286,92 +324,85 @@ def subject_metrics(flicker_trials: Path | None = None) -> tuple[pd.DataFrame, s
         listed = participants.loc[participant, "pvt_reaction_time"]
         if pd.notna(listed):
             discrepancies.append(abs(float(np.nanmean(times)) - 1000 * float(listed)))
-        metrics = empirical_metrics(times)
-        if metrics is None:
-            exclusions["ds007605 EPOC Baseline"] += 1
-            continue
-        records.append({"dataset": "ds007605", "tag": "1.0.3", "participant_id": participant,
-                        "session_id": "main", "condition": "EPOC Baseline", **metrics})
+        quartile = len(times) // 4
+        # These slices use scheduled trial order before sanitization, preserving
+        # invalid or missed trial slots in the appropriate time-on-task segment.
+        segments = (("EPOC Baseline", 0, len(times)),
+                    ("Early Quartile", 0, quartile),
+                    ("Late Quartile", len(times) - quartile, len(times)))
+        for condition, start, end in segments:
+            metrics = empirical_metrics(times[start:end])
+            if metrics is None:
+                exclusions[f"ds007605 {condition}"] += 1
+                continue
+            records.append({
+                "dataset": "ds007605", "tag": "1.0.3", "participant_id": participant,
+                "session_id": "main", "condition": condition,
+                "source_file": path.relative_to(HERE.parent.parent).as_posix(),
+                "first_trial": start + 1, "last_trial": end, **metrics,
+            })
     if len(discrepancies) == 0 or np.median(discrepancies) > 2:
         raise ValueError("EPOC reconstructed button-press times do not match participant summary metadata")
     print(f"EPOC median absolute difference versus published mean RT: {np.median(discrepancies):.3f} ms",
           flush=True)
-
-    # The pinned flicker event stream contains stimulus onset/offset TTL markers,
-    # not the separate PsychoPy reactionKey.rt log used in the authors' analysis.
-    # Numerically treating the 200 ms red-dot duration as RT would be invalid.
-    audit = audit_flicker_events()
-    print(audit, flush=True)
-    if flicker_trials is not None:
-        records.extend(flicker_trial_records(flicker_trials))
-        print(f"Analyzing separately supplied flicker trial logs: {flicker_trials.name}", flush=True)
+    print(FLICKER_EXCLUSION, flush=True)
 
     if not records:
         raise RuntimeError("No eligible empirical records")
     df = pd.DataFrame(records)
-    df["mental_battery"] = 80.0
-    df["baseline_reference"] = "first eligible session"
+    df["baseline_reference"] = ""
     df["paired_included"] = False
-    for accession, reference_name, followup_name in (
-        ("ds000201", "Rested", "Sleep-Deprived"),
-        ("ds006222", "Early Quartile", "Late Quartile"),
-    ):
-        for participant, group in df[df.dataset == accession].groupby("participant_id", sort=True):
-            reference = group[group.condition == reference_name]
-            followup = group[group.condition == followup_name]
-            if len(reference) == 1 and len(followup) == 1:
-                # Condition-anchored comparison when seven days of history are unavailable.
-                baseline = session_features(reference.iloc[0].to_dict())
-                i = followup.index[0]
-                df.loc[i, "mental_battery"] = battery_score(
-                    session_features(followup.iloc[0].to_dict()), baseline[None, :]
-                )
-                df.loc[group.index, "baseline_reference"] = f"condition-anchored {reference_name.lower()} reference"
-                df.loc[group.index, "paired_included"] = True
-    if flicker_trials is not None and df[(df.dataset == "ds006222") & df.paired_included].participant_id.nunique() < 2:
-        raise RuntimeError("At least two eligible early/late subject pairs are required for paired contrasts")
-    print(f"Eligible subject/session rows: {len(df)}; excluded by validity gate/MLE minimum: {dict(exclusions)}.",
+    for column in ("baseline_mean_rt_ms", "baseline_sd_rt_ms", "baseline_cv", "z_session", "mental_battery"):
+        df[column] = np.nan
+
+    stockholm = df[df.dataset == "ds000201"]
+    rested_cohort = cohort_reference(stockholm[stockholm.condition == "Rested"])
+    for participant, group in stockholm.groupby("participant_id", sort=True):
+        rested = group[group.condition == "Rested"]
+        deprived = group[group.condition == "Sleep-Deprived"]
+        if len(rested) == 1:
+            reference = rested.iloc[0]
+            # One rested visit provides the within-person reference distribution.
+            assign_battery_scores(df, group.index,
+                                  (reference.mean_rt_ms, reference.sd_rt_ms, reference.cv),
+                                  "individual rested trial distribution")
+        else:
+            assign_battery_scores(df, group.index, rested_cohort, "rested cohort (no individual rested visit)")
+        if len(rested) == 1 and len(deprived) == 1:
+            df.loc[group.index, "paired_included"] = True
+
+    epoc = df[df.dataset == "ds007605"]
+    # All three EPOC summaries share a reference estimated from the eligible,
+    # full-session cohort. Both quartiles therefore have the same reference.
+    epoc_reference = cohort_reference(epoc[epoc.condition == "EPOC Baseline"])
+    assign_battery_scores(df, epoc.index, epoc_reference, "EPOC full-session cohort")
+    for participant, group in epoc.groupby("participant_id", sort=True):
+        early = group[group.condition == "Early Quartile"]
+        late = group[group.condition == "Late Quartile"]
+        if len(early) == 1 and len(late) == 1:
+            df.loc[early.index.union(late.index), "paired_included"] = True
+
+    audit = pd.DataFrame(stockholm_audit)
+    paired_ids = set(df.loc[(df.dataset == "ds000201") & df.paired_included, "participant_id"])
+    audit["paired_included"] = audit.participant_id.isin(paired_ids)
+    print_stockholm_audit(audit, metadata)
+    print(f"EPOC full-session reference: mean RT={epoc_reference[0]:.6f} ms, "
+          f"SD={epoc_reference[1]:.6f} ms, CV={epoc_reference[2]:.6f}", flush=True)
+    print(f"Eligible subject/session/segment rows: {len(df)}; exclusions: {dict(exclusions)}.",
           flush=True)
     return df, audit
 
 
-def audit_flicker_events() -> str:
-    root = dataset_root("ds006222")
-    participants = pd.read_csv(root / "participants.tsv", sep="\t")
-    files = pvt_event_files("ds006222")
-    if len(participants) != 69:
-        raise ValueError("Flicker participant metadata count changed")
-    deltas = []
-    for path in files:
-        events = pd.read_csv(path, sep="\t", dtype={"value": str})
-        if set(events.columns) != {"onset", "duration", "sample", "value"}:
-            raise ValueError(f"Flicker event schema changed: {path}")
-        def decode(value: str) -> int:
-            # BioSemi trigger values include status bits; the low byte is the event code.
-            return int(value.removeprefix("condition ")) & 0xff
-        codes = events.value.map(decode).to_numpy()
-        onsets = events.onset.to_numpy()
-        indices = np.flatnonzero((codes[:-1] == 2) & (codes[1:] == 22))
-        deltas.extend((onsets[indices + 1] - onsets[indices]) * 1000)
-    if not deltas:
-        raise RuntimeError("Flicker event audit could not identify stimulus onset/offset pairs")
-    return (
-        f"ds006222 v1.0.1: {len(participants)} participant metadata rows, {len(files)} event files, "
-        f"{len(deltas)} adjacent stimulus-on/off pairs (median {np.median(deltas):.3f} ms). "
-        "Reaction-key timestamps are unavailable; early/late RT summaries cannot be estimated."
-    )
-
-
 def paired_statistics(df: pd.DataFrame) -> pd.DataFrame:
-    outcomes = ["mu_ms", "cv", "mental_battery", "tau_ms"]
+    outcomes = ["mu_ms", "cv", "mental_battery", "tau_ms", "lapse_rate_pct"]
     rows = []
     for accession, reference_name, followup_name in (
         ("ds000201", "Rested", "Sleep-Deprived"),
-        ("ds006222", "Early Quartile", "Late Quartile"),
+        ("ds007605", "Early Quartile", "Late Quartile"),
     ):
         source = df[(df.dataset == accession) & df.paired_included]
         if source.empty:
-            continue
+            raise RuntimeError(f"No eligible pairs for {accession}")
         for outcome in outcomes:
             paired = source.pivot(index="participant_id", columns="condition", values=outcome)
             if paired.isna().any().any() or len(paired) < 2:
@@ -393,27 +424,25 @@ def paired_statistics(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def table3(df: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
-    variables = [("mu_ms", "mu_ms"), ("sigma_ms", "sigma_ms"), ("tau_ms", "tau_ms"),
-                 ("cv", "cv"), ("mental_battery", "mental_battery")]
+    variables = ["mu_ms", "sigma_ms", "tau_ms", "cv", "mental_battery", "lapse_rate_pct"]
     rows = []
     for name in TABLE3_CONDITIONS:
         accession, condition = name.split(" (")
         condition = condition.removesuffix(")")
         sample = df[(df.dataset == accession) & (df.condition == condition)]
-        if accession in {"ds000201", "ds006222"}:
+        if condition != "EPOC Baseline":
             sample = sample[sample.paired_included]
-        if accession != "ds006222" and len(sample) < 2:
+        if len(sample) < 2:
             raise RuntimeError(f"Insufficient data for {name}")
         row = {"dataset_condition": name, "n": len(sample)}
-        for attr, label in variables:
-            row[f"mean_{label}"] = sample[attr].mean() if len(sample) else UNAVAILABLE
-            row[f"sd_{label}"] = sample[attr].std(ddof=1) if len(sample) else UNAVAILABLE
-        if len(sample) and not np.isfinite([row[f"{stat}_{label}"] for _, label in variables
-                                              for stat in ("mean", "sd")]).all():
+        for variable in variables:
+            row[f"mean_{variable}"] = sample[variable].mean()
+            row[f"sd_{variable}"] = sample[variable].std(ddof=1)
+        row["pooled_lapse_rate_pct"] = 100 * sample.lapse_trials.sum() / sample.planned_trials.sum()
+        if not np.isfinite([row[f"{stat}_{variable}"] for variable in variables
+                            for stat in ("mean", "sd")]).all():
             raise RuntimeError(f"Invalid Table 3 numeric summary for {name}")
-        if not len(sample):
-            row["effect_size_or_ks_fit"] = "No response timestamps in pinned OpenNeuro release"
-        elif condition in {"Sleep-Deprived", "Late Quartile"}:
+        if condition in {"Sleep-Deprived", "Late Quartile"}:
             tau = pairs[(pairs.dataset == accession) & (pairs.outcome == "tau_ms")].iloc[0]
             row["effect_size_or_ks_fit"] = f"paired tau dz={tau.cohens_dz:.6f}; t p={tau.paired_t_p:.6g}; Wilcoxon p={tau.wilcoxon_p:.6g}"
         else:
@@ -470,7 +499,9 @@ def exgaussian_mle(values: np.ndarray) -> tuple[float, bool]:
 
 
 def rolling_battery(features: np.ndarray, eligible: np.ndarray) -> np.ndarray:
-    """Fourteen half-day observations span the previous seven days, including a same-day slot."""
+    """Original Table 2 scoring operationalization retained for reproducibility."""
+    # Table 2 used the original Core 80-centered rolling score. The revised
+    # empirical Paper §4.4 score is implemented separately above.
     scores = np.full(eligible.shape, np.nan)
     for slot in range(eligible.shape[1]):
         active = eligible[:, slot]
@@ -628,7 +659,6 @@ def main() -> None:
     parser.add_argument("--replicates", type=int, default=100, help="Monte Carlo replicates per condition")
     parser.add_argument("--workers", type=int, default=min(10, os.cpu_count() or 1))
     parser.add_argument("--skip-download", action="store_true", help="Reuse previously downloaded pinned snapshots")
-    parser.add_argument("--flicker-trials", type=Path, help="Optional genuine trial-level ds006222 behavioral log (see README)")
     parser.add_argument("--empirical-only", action="store_true", help="Run Table 3 and paired statistics only")
     parser.add_argument("--simulation-only", action="store_true", help="Run Table 2 only")
     args = parser.parse_args()
@@ -637,15 +667,15 @@ def main() -> None:
     if not args.simulation_only:
         if not args.skip_download:
             download_inputs()
-        subjects, audit = subject_metrics(args.flicker_trials)
+        subjects, audit = subject_metrics()
         comparisons = paired_statistics(subjects)
         empirical = table3(subjects, comparisons)
         write_csv(subjects, "openneuro_subject_metrics.csv")
+        write_csv(audit, "stockholm_pvt_file_audit.csv")
         write_csv(comparisons, "openneuro_paired_comparisons.csv")
         write_csv(empirical, "table3_openneuro_validation.csv")
         print(comparisons.to_string(index=False), flush=True)
         print(empirical.to_string(index=False), flush=True)
-        print(audit, flush=True)
     if not args.empirical_only:
         result = monte_carlo(args.replicates, args.workers)
         write_csv(result, "table2_monte_carlo.csv")

@@ -1,5 +1,11 @@
 dataset,comparison,outcome,n_pairs,mean_paired_difference,cohens_dz,paired_t_p,wilcoxon_p
 ds000201,Sleep-Deprived minus Rested,mu_ms,85,2.01491623,0.0972686832,0.372403036,0.691699665
 ds000201,Sleep-Deprived minus Rested,cv,85,0.00279603632,0.0228523731,0.833640628,0.876385702
-ds000201,Sleep-Deprived minus Rested,mental_battery,85,-2.59953225,-0.15150089,0.166162465,0.363167114
+ds000201,Sleep-Deprived minus Rested,mental_battery,85,-3.96327123,-0.488644125,2.12617493e-05,2.11362935e-05
 ds000201,Sleep-Deprived minus Rested,tau_ms,85,0.358075462,0.0165661998,0.878975263,0.484620035
+ds000201,Sleep-Deprived minus Rested,lapse_rate_pct,85,0.101996354,0.0411576085,0.705308049,0.921643583
+ds007605,Late Quartile minus Early Quartile,mu_ms,97,23.6761993,0.57338009,1.6581958e-07,4.85059305e-07
+ds007605,Late Quartile minus Early Quartile,cv,97,0.000418994889,0.00442128224,0.965357872,0.459641621
+ds007605,Late Quartile minus Early Quartile,mental_battery,97,-0.436721008,-0.0452698515,0.656704963,0.264870269
+ds007605,Late Quartile minus Early Quartile,tau_ms,97,-1.18248953,-0.0281655115,0.782070901,0.78864664
+ds007605,Late Quartile minus Early Quartile,lapse_rate_pct,97,4.12371134,0.32522712,0.00184503103,0.000933235557
