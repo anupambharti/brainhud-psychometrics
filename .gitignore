@@ -27,3 +27,6 @@ raw_trials.json
 
 # OpenNeuro raw inputs (pinned snapshots are downloaded locally)
 Validation/python/data/
+
+# Manuscript verification scratch files
+Paper/tmp/
