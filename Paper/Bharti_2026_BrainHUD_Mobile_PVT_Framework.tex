@@ -1,0 +1,528 @@
+% BrainHUD manuscript reconstructed from the exported author manuscript.
+% Numerical tables transcribed programmatically from Validation/results/*.csv.
+% Compile from Paper/ with tectonic Bharti_2026_BrainHUD_Mobile_PVT_Framework.tex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage{inconsolata}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,lastpage}
+\usepackage{graphicx,float}
+\usepackage{booktabs,tabularx,threeparttable,array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue,citecolor=NavyBlue,
+  pdfauthor={Anupam Bharti},
+  pdftitle={BrainHUD: An Open-Source Mobile Framework for High-Precision Reaction Time Variability, Ex-Gaussian Fatigue Estimation, and Reproducible Validation},
+  pdfkeywords={Cognitive fatigue, reaction time variability, ex-Gaussian modeling, PVT, mobile chronometry, EMA, BrainHUD}}
+\urlstyle{same}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=*}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{15pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\captionsetup{font=small,labelfont=bf,textfont=it,labelsep=newline,justification=raggedright,singlelinecheck=false,skip=6pt}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\manuscriptfooter}{%
+  \fancyfoot[L]{\fontsize{7.8}{9}\selectfont\color{gray}Bharti (2026) --- BrainHUD Mobile Chronometry and Ex-Gaussian Modeling}%
+  \fancyfoot[R]{\fontsize{7.8}{9}\selectfont\color{gray}Page \thepage\ of \pageref*{LastPage}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8}{10}\selectfont\color{gray}\scshape BRAINHUD MOBILE CHRONOMETRY AND EX-GAUSSIAN MODELING}
+\manuscriptfooter
+\fancypagestyle{firstpage}{\fancyhf{}\manuscriptfooter}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\DeclareCaptionLabelFormat{apafmt}{#1~#2.}
+\captionsetup{labelformat=apafmt}
+\newcommand{\reference}[1]{\par\noindent\hangindent=0.5in\hangafter=1 #1\par\vspace{4pt}}
+
+\begin{document}
+\raggedright
+\setlength{\parindent}{0.5in}
+\thispagestyle{firstpage}
+\begin{center}
+{\LARGE\bfseries BrainHUD: An Open-Source Mobile Framework for High-Precision Reaction Time Variability, Ex-Gaussian Fatigue Estimation, and Reproducible Validation\par}
+\vspace{13pt}
+{\large Anupam Bharti\textsuperscript{1,*}\par}
+\vspace{4pt}
+\textsuperscript{1} Independent Researcher, Bengaluru, Karnataka, India\par
+\smallskip
+\textsuperscript{*}Correspondence: \href{mailto:anupambhartiab@gmail.com}{anupambhartiab@gmail.com}\par
+ORCID: \url{https://orcid.org/0009-0001-8420-008X}
+\end{center}
+\vspace{7pt}
+\begin{center}\textbf{Abstract}\end{center}
+\noindent
+Real-world cognitive fatigue impairs attentional control and executive processing, yet conventional psychometric assessments remain episodic, laboratory-bound, and prone to retrospective bias. This paper introduces BrainHUD, an open-source mobile Ecological Momentary Assessment (EMA) framework designed to quantify cognitive fatigue via longitudinal reaction time (RT) variability during brief Psychomotor Vigilance Task (PVT) micro-sessions. Engineered natively in Swift (SwiftUI, MVVM) utilizing Mach absolute time (\texttt{CACurrentMediaTime()}) and actor-isolated concurrency, the platform achieves sub-millisecond software chronometric precision on commercial hardware. Latency distributions are decomposed via maximum likelihood ex-Gaussian modeling into sensorimotor components ($\mu$, $\sigma$) and an exponential attentional-lapse tail ($\tau$), normalized through a 7-day rolling baseline into a composite 0--100 Mental Battery readiness index. To support compliance, the client embeds an engaging narrative layer strictly isolated from deterministic scoring. We evaluate the framework via an ethics-exempt three-pillar validation protocol: (1) secondary empirical validation across public human PVT datasets (OpenNeuro ds000201 [$N$ = 85 complete crossover pairs] and ds007605 [$N$ = 97]; ds006222 excluded due to missing trial-level RT logs), demonstrating ex-Gaussian concordance (mean K--S D = 0.082--0.099), robust time-on-task sensitivity in Gaussian $\mu$ (+23.68 ms, $p$ = $1.66\times 10^{-7}$) and lapse rate (+4.12 percentage points, $p$ = 0.0018), and significant Mental Battery reduction under sleep restriction ($-$3.96 points, $p$ = $2.13\times 10^{-5}$), while clarifying that single-session $\tau$ requires $\ge$ 30--40 trials; (2) automated chronometric benchmarking across 60 Hz and 120 Hz ProMotion displays on an iPhone 17 Pro Max (20,000 frames) confirming 0.000\% dropped frames, sub-0.05 ms Mach callback jitter, and a 50.0\% reduction in display quantization floor (16.668 ms to 8.334 ms); and (3) Monte Carlo longitudinal simulations (300 replicates; 50.4 million scheduled trials across 0\%, 15\%, and 30\% attrition with mobile noise) confirming stable $\tau$ recovery (bias $-$4.15 to $-$4.56 ms, RMSE 20.66 to 21.73 ms), 100.0\% LMM power, and calibrated 3.0\% false-positive rates. All code, validation pipelines, and figures are released under the MIT License (\url{https://doi.org/10.5281/zenodo.25505502}).
+
+\noindent\textit{Keywords:} Cognitive fatigue; Reaction time variability; Ex-Gaussian modeling; Psychomotor vigilance task; Smartphone chronometry; Ecological momentary assessment; Open-source research software; BrainHUD
+\clearpage
+\section{Introduction}
+\subsection{Background \& Problem Statement}
+Cognitive fatigue denotes an acute or sustained reduction in mental processing efficiency, vigilance, executive inhibition, and sustained attention resulting from sustained mental exertion. In modern knowledge work, unmanaged acute cognitive depletion cascades into chronic occupational burnout, marked by emotional exhaustion, depersonalization, and executive dysfunction. Despite the prevalence of cognitive overload, diagnostic and tracking methods remain limited:
+
+\begin{itemize}
+\item Clinical and academic assessments, such as laboratory-administered visual attention tests, are cross-sectional, episodic, and ecologically artificial.
+\item Standardized testing batteries fail to capture dynamic intra-individual fluctuations across circadian rhythms, cumulative workload cycles, and sleep debt.
+\item Self-reported psychometric questionnaires (e.g., NASA-TLX, Chalder Fatigue Scale) depend on subjective recall, introducing retrospective bias, social desirability artifacts, and substantial user friction.
+\end{itemize}
+A critical requirement exists for an unobtrusive, continuous, objective biomarker capable of operating in the wild without disrupting naturalistic human routines.
+
+\subsection{Ecological Momentary Assessment \& Gamification}
+Ecological Momentary Assessment (EMA) addresses recall bias by sampling behaviors and psychological states repeatedly within real-world environments. However, traditional EMA protocols suffer from severe participant compliance decay over multi-week deployments. The cognitive friction of repeated testing leads to missed notifications, erratic response intervals, and high attrition.
+
+To sustain longitudinal compliance without degrading psychometric validity, we propose framing EMA as a consumer-facing "fitness tracker for the brain," implemented in the open-source reference framework BrainHUD. Transforming testing mechanics through accessible metaphors---specifically "Mental Battery" and "Focus Readiness"---makes raw cognitive latency intuitively actionable for the user. When combined with micro-burst sessions lasting under 90 seconds and integrated into a gamified narrative, daily calibration shifts from an evaluative burden into an engaging behavioral habit.
+
+Crucially, curiosity-driven consumer framing---positioning the platform as an accessible "fitness tracker for the brain" anchored by a personal Mental Battery dashboard---catalyzes organic public adoption as an everyday, non-clinical application. In parallel, the daily feedback loop (tracking personal psychomotor metrics, maintaining streak progression, and uncovering episodic sci-fi narrative milestones via The Navigator and AURA) delivers intrinsic reinforcement, fostering habitual longitudinal adherence across multi-week deployments without reliance on extrinsic incentives.
+
+\subsection{Research Objectives \& Hypotheses}
+This methodological investigation formalizes an open-source mobile psychometric architecture evaluated via an ethics-exempt three-pillar validation protocol addressing three core hypotheses:
+
+\begin{itemize}
+\item Hypothesis 1 (H1 --- Secondary Human Empirical Sensitivity): Across publicly archived human PVT datasets (OpenNeuro ds000201 and ds007605; ds006222 screened during BIDS ingestion), intra-individual response time variability (CV), the ex-Gaussian exponential tail parameter tau ($\tau$), and the composite Mental Battery score exhibit significantly stronger sensitivity to acute sleep restriction and sustained time-on-task vigilance decrement than Gaussian mean latency ($\mu$) alone.
+\item Hypothesis 2 (H2 --- Simulation Parameter Recovery \& Normalization Power): In Monte Carlo longitudinal simulations modeling circadian nadirs, 7-day practice trajectories, anticipatory errors ($<$ 150 ms), timeouts ($>$ 2,000 ms), and up to 30\% missing-at-random attrition, combining automated sanitization with 7-day rolling Z-score normalization and ex-Gaussian MLE accurately recovers ground-truth $\tau$ shifts (low bias and RMSE) while maintaining high Linear Mixed-Effects Model (LMM) statistical power.
+\item Hypothesis 3 (H3 --- Consumer Hardware Chronometry Precision): Native iOS stimulus-response logging via \texttt{CACurrentMediaTime()} (Mach absolute time) within isolated Swift Actors achieves sub-millisecond software timer jitter and measurably lowers display frame-quantization variance on 120 Hz ProMotion devices compared to 60 Hz displays, meeting psychometric standards for ambulatory vigilance assessment.
+\end{itemize}
+\section{Related Work \& Theoretical Foundation}
+\subsection{Cognitive Paradigms: PVT and n-Back}
+Visual reaction time has served as a foundational measure of central nervous system state since early experimental psychology. The gold standard for assessing behavioral alertness and sleep-related exhaustion is the Psychomotor Vigilance Task (PVT; Dinges \& Powell, 1985; Basner \& Dinges, 2011). To facilitate rapid field administration, brief psychomotor vigilance task variants (PVT-B; Basner, Mollicone, \& Dinges, 2011) have demonstrated robust sensitivity to total and partial sleep deprivation while substantially reducing assessment duration. The PVT delivers a simple visual stimulus at random inter-stimulus intervals (typically 2 to 10 seconds), recording response speed in milliseconds.
+
+Fatigue manifests not necessarily as a uniform slowing of all responses, but as an increase in response variability---specifically short attentional lapses (reaction times $>$ 500 ms) and false starts (Basner \& Dinges, 2011; Lim \& Dinges, 2008). In parallel, the n-back working memory paradigm (Kirchner, 1958; Jaeggi et al., 2010) assesses active maintenance and continuous updating of dynamic task elements under varying cognitive loads. By hybridizing the vigilance demands of the PVT with low-load working memory discrimination, mobile micro-tasks can probe sustained visual attention and working memory within brief assessment windows.
+
+\subsection{Ex-Gaussian Reaction Time Modeling}
+Empirical reaction time distributions are consistently non-normal; they exhibit a pronounced right-hand positive skewness reflecting intermittent, prolonged responses. Standard Gaussian assumptions (mean and standard deviation) often mask physiological phenomena because an increased mean can stem either from generalized motor sluggishness or from sporadic lapses in attention. To address this, experimental psychometrics employs ex-Gaussian distribution modeling (Ratcliff, 1979; Heathcote et al., 1991; Luce, 1986; Matzke \& Wagenmakers, 2009; Van Zandt, 2000). The ex-Gaussian distribution represents the mathematical convolution of a Gaussian (normal) distribution and an exponential distribution:
+\[
+\operatorname{Ex\text{-}Gaussian}(t;\mu,\sigma,\tau)=\operatorname{Normal}(t;\mu,\sigma)\otimes\operatorname{Exponential}(t;\tau)
+\]
+The parameters provide clear functional dissociations:
+
+\begin{itemize}
+\item $\mu$ (mu): The mean of the Gaussian component, reflecting sensory transmission, basic motor execution speed, and peripheral processing.
+\item $\sigma$ (sigma): The standard deviation of the Gaussian component, quantifying baseline sensorimotor variance.
+\item $\tau$ (tau): The mean and standard deviation of the exponential component, directly capturing the frequency and magnitude of extreme attentional lapses, cognitive slowing, and executive breakdowns.
+\end{itemize}
+Tracking intra-individual drift in tau ($\tau$) over longitudinal deployments isolates genuine cognitive fatigue from variations in motor dexterity or peripheral input latency. However, parameter recovery via maximum likelihood estimation is sensitive to sample size per estimation block (Van Zandt, 2000), necessitating empirical determination of minimum trial thresholds when applying ex-Gaussian models to brief mobile testing bursts.
+
+\subsection{Personal Informatics \& Context Correlation}
+Modern personal informatics platforms track physical parameters (e.g., steps, heart rate variability, sleep stages) while treating cognitive capacity as an unmeasured black box. Ecological Momentary Assessment frameworks (Shiffman et al., 2008) emphasize measuring individuals in their natural habitats to maximize ecological validity. Simultaneously, Human-Computer Interaction (HCI) research shows that user retention in personal informatics relies on immediate diagnostic utility, low cognitive overhead, and dynamic difficulty adjustment (Csikszentmihalyi, 1990). Correlating mobile psychomotor telemetry with ambient context vectors (such as sleep metrics from wearable subsystems and passive screen-state metrics) yields a continuous behavioral model of mental fatigue.
+
+\subsection{Smartphone Chronometry and Open-Science Standards}
+Deploying millisecond-sensitive behavioral tasks on consumer mobile operating systems introduces hardware display refresh quantization---a 60 Hz display redraws every 16.67 ms whereas a 120 Hz ProMotion panel halves that interval to 8.33 ms---alongside compositor scheduling latency, touch digitizer scanning lag, and thread preemption. Large-scale metrological benchmarks demonstrate that operating systems, experiment generators, and event loops introduce variable timing offsets that must be empirically quantified rather than assumed negligible (Anwyl-Irvine et al., 2021; Bridges et al., 2020; Peirce et al., 2019). Achieving reliable ambulatory latency capture therefore requires low-level monotonic hardware clocks (such as Mach absolute time registers) paired with display-synchronized, actor-isolated execution loops. In parallel, reproducible psychometric validation relies on standardized, machine-readable behavioral archives adhering to FAIR principles, exemplified by OpenNeuro (Markiewicz et al., 2021).
+
+\section{Methods: Three-Pillar Validation \& Open-Science Protocol}
+\subsection{Open-Science Independent Methodology}
+This investigation adopts a research-first open-science framework adhering strictly to FAIR principles (Findable, Accessible, Interoperable, Reusable) and software validation guidelines established by Behavior Research Methods. Conducted independently without external institutional funding, the study decouples metrological hardware benchmarking, mathematical algorithmic modeling, and psychometric validation from prospective clinical human recruitment. By evaluating the pipeline on pre-existing open-access human datasets alongside empirical consumer chronometry and synthetic Monte Carlo cohorts, the protocol eliminates participant risk and burden while establishing rigorous methodological validity. In accordance with open-science transparency standards, we disclose that this secondary validation protocol was not formally preregistered prior to dataset access; all secondary inferential analyses on OpenNeuro datasets are treated transparently as exploratory tests, reported alongside exact effect sizes and non-parametric checks. All software components and validation scripts are distributed under the open-source MIT License, and the manuscript is prepared for preprint deposition on PsyArXiv to support transparent peer review and independent computational reproducibility.
+
+\subsection{Pillar 1: Secondary Empirical Validation on Public Human PVT Datasets}
+\begin{itemize}
+\item The Stockholm Sleepy Brain Study (OpenNeuro ds000201, v1.0.3; Nilsonne et al., 2020; CC0 License): $N$ = 85 complete within-subject crossover pairs (171 eligible \texttt{task-PVT\_events.tsv} files; \texttt{Sl\_cond} = 1 indicating sleep deprivation prior to ses-1, \texttt{Sl\_cond} = 2 prior to ses-2) contrasting partial sleep deprivation versus rested sleep (\href{https://doi.org/10.18112/openneuro.ds000201.v1.0.3}{10.18112/openneuro.ds000201.v1.0.3}). Each participant's rested session served as their personal baseline reference for Mental Battery scoring; accuracy was defined as the proportion of original trials with valid RTs between 150 and 500 ms inclusive.
+\item EPOC Psychomotor Vigilance Dataset (OpenNeuro ds007605, v1.0.3; Neumann et al., 2026; CC0 License): $N$ = 97 participants completing a 50-trial visual PVT with millisecond behavioral logging (\href{https://doi.org/10.18112/openneuro.ds007605.v1.0.3}{10.18112/openneuro.ds007605.v1.0.3}). Evaluated both for full-session cross-sectional ex-Gaussian K--S goodness-of-fit (cohort baseline reference: mean RT = 328.54 ms, SD = 57.28 ms, CV = 0.1656) and intra-session time-on-task vigilance decrement contrasting Early Quartile (trials 1--12) versus Late Quartile (trials 39--50).
+\item Screening Exclusion --- Multisensory Flicker Sustained Vigilance Dataset (OpenNeuro ds006222, v1.0.1; Attokaren \& Singer, 2026): Screened during BIDS pipeline auditing and explicitly excluded from numerical pooling because the pinned v1.0.1 public release contains only stimulus onset/offset markers without the required PsychoPy trial-level reaction-time logs (\href{https://doi.org/10.18112/openneuro.ds006222.v1.0.1}{10.18112/openneuro.ds006222.v1.0.1}). Intra-session time-on-task drift was therefore evaluated empirically using the complete trial-level logs in ds007605.
+\end{itemize}
+\subsection{Pillar 2: Smartphone Hardware Chronometry \& Frame-Jitter Benchmarking (BrainHUD)}
+To confirm that commercial mobile hardware achieves temporal precision suitable for psychometric vigilance modeling, BrainHUD incorporates an automated on-device chronometry benchmark harness. Over 10,000 measured frame intervals per mode, the diagnostic module logs display-link frame-presentation intervals via native Swift \texttt{CADisplayLink}, software clock timer jitter via \texttt{CACurrentMediaTime()} (Mach absolute time), and estimated dropped-frame rates across standard (60 Hz) and ProMotion (120 Hz) configurations. Empirical benchmarks were executed on a physical Apple iPhone 17 Pro Max (model identifier \texttt{iPhone18,2}) running iOS 27.3 in Release configuration with Low Power Mode disabled across 10,000 consecutive frames per refresh mode (20,000 total frame intervals).
+
+\subsection{Pillar 3: Monte Carlo Longitudinal Simulation \& Parameter Recovery}
+To evaluate the mathematical integrity of the rolling baseline and ex-Gaussian estimation pipeline under ecological conditions, we execute Monte Carlo longitudinal simulations generating a synthetic cohort ($N$ = 50 simulated participants $\times$ 42 days $\times$ 2 sessions/day $\times$ 40 trials/session = 168,000 total simulated trials per replicate). Ground-truth ex-Gaussian parameters (baseline $\mu$ = 260 ms, $\sigma$ = 35 ms, $\tau$ = 40 ms) are modulated by simulated circadian nadirs, sleep-restriction $\tau$ spikes (+30 ms to +90 ms), 7-day practice trajectories, anticipatory errors ($<$ 150 ms), timeouts ($>$ 2,000 ms), and participant-level monotone attrition (0\%, 15\%, and 30\%). Exactly 100 independent replicates were executed per attrition condition (300 total replicates; 50.4 million scheduled trials) with a fixed deterministic random seed (20261221). The computational simulation pipeline was implemented in Python using \texttt{scipy.stats.exponnorm} (parameterized as $\mu$ = loc, $\sigma$ = scale, $\tau$ = K $\times$ scale) and statsmodels (Seabold \& Perktold, 2010). Linear Mixed-Effects Models (LMM) are fitted to evaluate parameter recovery accuracy (bias, RMSE), sanitization filter sensitivity, and statistical power for estimated $\tau$ and raw mean reaction times.
+
+\subsection{Companion Consumer Reference Implementation (BrainHUD) \& Automated Sanitization Specification}
+The software architecture is realized in an open-source consumer mobile reference application ("BrainHUD" on iOS). The software features an immediate 45-second calibration test, digital consent gates, optional ambient HealthKit sleep duration queries, and deterministic outlier sanitization filters: anticipatory responses (RT $<$ 150 ms) are discarded, non-response timeouts (RT $>$ 2,000 ms) are flagged, sessions interrupted or yielding $<$ 80\% valid trials are rejected, and hardware display refresh metadata (60 Hz vs. 120 Hz) is logged. Public consumer app usage is strictly decoupled from this validation study; no unapproved prospective consumer telemetry is collected or analyzed herein.
+
+\subsection{Computational Environment and Reproducibility}
+The empirical validation suite and computational experiments were executed within a fully documented software environment. Physical-device chronometry benchmarks were executed on an Apple iPhone 17 Pro Max (model identifier \texttt{iPhone18,2}) running iOS 27.3 in Release configuration with Low Power Mode disabled, compiled natively with Swift 5.9+ (commit \texttt{c84310d}). Statistical analyses, secondary dataset ingestion, and Monte Carlo simulations were conducted in Python 3 utilizing openneuro-py for BIDS data retrieval, SciPy (\texttt{scipy.stats.exponnorm}) for maximum likelihood ex-Gaussian distribution fitting and one-sample Kolmogorov--Smirnov goodness-of-fit testing, statsmodels (\texttt{mixedlm}) for Linear Mixed-Effects Model estimation, along with NumPy and Pandas. To ensure deterministic computational reproducibility, pseudorandom number generators in the Monte Carlo simulation suite and secondary dataset analysis pipelines were initialized with fixed seeds where applicable, with numerical outputs preserved in commits \texttt{28bbf29} and \texttt{dec8e28}.
+
+\section{Mathematical Models \& Algorithmic Framework}
+\subsection{Metric Capture \& Motor-Cognitive Decomposition}
+To record precise cognitive reaction latencies on commercial capacitive touch displays, timing routines must bypass standard event-loop scheduling. The native engine interfaces with the iOS hardware display link via \texttt{CACurrentMediaTime()}, utilizing the device's Mach absolute time register. Timestamps are logged with microsecond precision at two critical state transitions:
+
+\begin{enumerate}
+\item Stimulus Presentation Time ($t_{\mathrm{onset}}$): The monotonic software timestamp of stimulus scheduling at the display-link callback.
+\item Touch Input Registration Time ($t_{\mathrm{response}}$): The timestamp generated by the initial touch contact event.
+\end{enumerate}
+The raw reaction time for trial i is computed as:
+\[
+\mathrm{RT}_i=t_{\mathrm{response},i}-t_{\mathrm{onset},i}
+\]
+Any trial with $\mathrm{RT}_i$ $<$ 150 ms is classified as an anticipatory error (false start) and excluded from attentional modeling. Any trial with $\mathrm{RT}_i$ $>$ 2,000 ms is flagged as a behavioral non-response timeout.
+
+\subsection{Within-Subject Z-Score Normalization}
+Inter-individual variability in raw reaction time is substantial; younger adults or trained video gamers exhibit significantly lower baseline latencies than older or non-gaming cohorts without necessarily experiencing lower relative fatigue. To eliminate between-subject variance, each raw response time $\mathrm{RT}_{i,k}$ for participant k is standardized against their personal historical mean ($\mu_k$) and standard deviation ($\sigma_k$):
+\[
+Z_{i,k}=\frac{\mathrm{RT}_{i,k}-\mu_k}{\sigma_k}
+\]
+This transformation centers individual performance around zero. A session-level Z-score greater than +1.0 indicates a performance deficit one standard deviation worse than the individual's baseline, regardless of absolute physiological speed.
+
+\subsection{7-Day Rolling Baseline Model}
+Human cognitive performance shifts over time due to procedural learning (practice effects), weekly lifestyle fluctuations (weekday versus weekend sleep schedules), and seasonal drift. Static baselines become inaccurate after 10 days of testing. We describe an adaptive 7-day backward-looking rolling baseline window. For a given time t, the trial-level reference mean and dispersion over the preceding seven days can be expressed as follows:
+\[
+\mu_{\mathrm{rolling},t}=\frac{1}{N_{\mathrm{trials},7d}}\sum_{j=1}^{N_{\mathrm{trials},7d}}\mathrm{RT}_j
+\]
+\[
+\sigma_{\mathrm{rolling},t}=\sqrt{\frac{1}{N_{\mathrm{trials},7d}-1}\sum_{j=1}^{N_{\mathrm{trials},7d}}(\mathrm{RT}_j-\mu_{\mathrm{rolling},t})^2}
+\]
+Where $N_{\mathrm{trials},7d}$ represents the total count of valid visual discrimination events completed during the preceding 7 days. This moving window accounts for gradual motor learning while preserving the prominence of acute, single-day fatigue deviations.
+
+The implemented Core and Monte Carlo baseline use eligible preceding session summaries, exclude the current session, and use population standard deviations with dispersion floors as documented in the archived repository. The secondary empirical analyses use the retrospective references specified in Section 3.2.
+
+\subsection{Cognitive Load \& "Mental Battery" Score}
+To quantify intra-individual response variability within a single micro-task session, the session-level Coefficient of Variation (CV) is computed:
+\[
+\mathrm{CV}_{\mathrm{session}}=\frac{\sigma_{\mathrm{session}}}{\mu_{\mathrm{session}}}
+\]
+Where $\mu_{\mathrm{session}}$ and $\sigma_{\mathrm{session}}$ denote the mean and standard deviation of reaction times within the session's trial sequence. To provide clear, non-stigmatizing feedback, the empirical scoring model translates mathematical variance into a composite 0--100 scalar named the "Mental Battery Score" ($\mathrm{MB}_{\mathrm{score}}$). The metric combines normalized speed stability with session task accuracy:
+\[
+\begin{aligned}
+\mathrm{MB}_{\mathrm{score}}=\operatorname{Bound}\Bigg(100-\Bigg[&0.40Z_{\mathrm{session}}\\
+ &+0.40\frac{\mathrm{CV}_{\mathrm{session}}-\mathrm{CV}_{\mathrm{baseline}}}{\mathrm{CV}_{\mathrm{baseline}}}\cdot 50\\
+ &+0.20(1-\mathrm{Acc}_{\mathrm{session}})\cdot 100\Bigg],\,0,\,100\Bigg).
+\end{aligned}
+\]
+Here $Z_{\mathrm{session}}=(\overline{\mathrm{RT}}_{\mathrm{session}}-\mu_{\mathrm{baseline}})/\sigma_{\mathrm{baseline}}$, and accuracy is
+\[
+\mathrm{Acc}_{\mathrm{session}}=\frac{N_{\mathrm{valid,non\text{-}lapse}}}{N_{\mathrm{total}}},
+\]
+where a valid non-lapse response is 150--500 ms inclusive, and the denominator is the original scheduled trial count. The weights are 0.40, 0.40, and 0.20, respectively. $\operatorname{Bound}(x,0,100)$ clamps the output to the closed interval $[0,100]$. A score of 100 reflects the upper readiness bound, and scores below 50 trigger fatigue alerts and restorative recommendations. The revised empirical score used in Pillar 1 differs from the archived Core and Pillar 3 experimental 80-centered composite, which is documented in the repository.
+
+\subsection{Ex-Gaussian Distribution Modeling}
+To isolate true attentional lapses from baseline sensorimotor performance, session reaction times are mapped to an ex-Gaussian distribution via maximum likelihood estimation (MLE). The probability density function for the ex-Gaussian distribution is formulated as:
+\[
+f(t;\mu,\sigma,\tau)=\frac{1}{\tau}\exp\!\left(\frac{\mu-t}{\tau}+\frac{\sigma^2}{2\tau^2}\right)\Phi\!\left(\frac{t-\mu}{\sigma}-\frac{\sigma}{\tau}\right)
+\]
+Where t is the response latency (t $>$ 0); $\mu$ represents the central tendency of the Gaussian component; $\sigma$ represents the spread of the Gaussian component; $\tau$ represents the exponential tail scale parameter; and $\Phi(z)$ is the standard cumulative Gaussian distribution function:
+\[
+\Phi(z)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{z}\exp\left(-\frac{u^2}{2}\right)\,du
+\]
+The parameter $\tau$ serves as our primary quantitative index of executive failure. When individuals experience acute mental exhaustion, $\mu$ remains relatively stable, while $\tau$ increases systematically, reflecting periodic delays in visual attentional selection.
+
+\subsection{Adaptive Task Pacing \& Engagement Telemetry}
+To maintain the participant within an optimal engagement zone (Csikszentmihalyi, 1990) and prevent premature task abandonment, the proposed engagement model modulates task pacing dynamically:
+
+\begin{itemize}
+\item If trailing accuracy across the preceding 5 trials exceeds 90\% and variance remains low, inter-stimulus intervals decrease dynamically by 10\% (minimum floor: 1,000 ms).
+\item If a post-error pause or excessive latency occurs (RT $>$ 800 ms), the engine expands the subsequent inter-stimulus interval to mitigate participant frustration.
+\end{itemize}
+Simultaneously, micro-hesitations (sub-threshold micro-movements on the screen surface prior to a confirmed tap) and touch release durations are proposed as auxiliary indicators of decision uncertainty and motor hesitation.
+
+In the archived implementation, randomized inter-stimulus delays are 2--10 seconds, extended to 4--10 seconds when the preceding response exceeds 450 ms or the latest score is below 50.
+
+\section{System Architecture \& Software Implementation (BrainHUD iOS Application)}
+\subsection{Architectural Pattern}
+The BrainHUD reference client was developed as a native iOS application targeting iOS 17.0+ and Swift 5.9+. The platform leverages the Model-View-ViewModel (MVVM) architectural pattern augmented by Swift concurrency primitives (async/await, structured concurrency, and dedicated Actors). Thread isolation ensures that background database operations, telemetry queries, and ex-Gaussian MLE calculations are designed to minimize interference into user interface rendering or touch-event sampling. Scientifically, isolating the timing subsystem within a Swift Actor synchronized to \texttt{CADisplayLink} frame deadlines and querying \texttt{CACurrentMediaTime()} (direct Mach absolute time) supports precise software timestamp registration (see Figure 1).
+
+\begin{figure}[H]
+\centering
+\caption{Layered Software Architecture and Scientific Isolation Firewall of the BrainHUD Mobile Framework.}
+\label{fig:1}
+\includegraphics[width=\linewidth]{../Validation/figures/fig1_architecture.pdf}
+\par\smallskip\begin{minipage}{\linewidth}\raggedright\small\textit{Note.} The core psychometric stack executes deterministically offline in native Swift (\texttt{TimingEngine} actor synchronized to \texttt{CADisplayLink} and \texttt{CACurrentMediaTime()}, local \texttt{AnalyticsEngine}, and Class A encrypted \texttt{SwiftData} persistence). A strict architectural firewall separates this measurement core from the planned optional AURA cloud narrative extension, which is restricted to coarse anonymized summary tiers and has zero access to raw reaction times, HealthKit data, or personally identifiable information.\end{minipage}
+\end{figure}
+\subsection{Layer Breakdown}
+The technical responsibilities across the application layers are organized into four distinct components:
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption*{\textbf{Architecture table}\\\textit{Technical Implementation and Functional Responsibilities of the Application Layers.}}
+
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.16\linewidth}P{0.30\linewidth}L@{}}
+\toprule
+\textbf{Architectural layer} & \textbf{Core components and types} & \textbf{Technical implementation and functional responsibility} \\
+\midrule
+Model layer & \texttt{CognitiveTrial}, \texttt{SessionMetrics}, \texttt{MentalBatteryScore}, \texttt{MissionState} & \texttt{SwiftData} schema entities and Codable structs. Local disk serialization, state persistence, schema migrations, and anonymized schema-compliant export. \\
+Engine / service layer & \texttt{TimingEngine}, \texttt{AnalyticsEngine}, \texttt{ContextCorrelationService}, \texttt{NotificationManager} & \texttt{TimingEngine} runs as a Swift actor utilizing \texttt{CACurrentMediaTime()} to record timestamps. \texttt{AnalyticsEngine} computes rolling statistics, Z-scores, and ex-Gaussian models. \texttt{ContextCorrelationService} interfaces with HealthKit via asynchronous read-only requests. \\
+ViewModel layer & \texttt{TaskSessionViewModel}, \texttt{DashboardViewModel}, \texttt{OnboardingViewModel}, \texttt{StorylineViewModel} & State management driven by Swift's @Observable macro. Decouples low-level computational engines from view presentation, managing countdown states, audio/visual cues, and score synthesis. \\
+View layer & \texttt{TaskContainerView}, \texttt{BatteryGaugeView}, \texttt{TelemetryChartView}, \texttt{MissionLogView} & Declarative SwiftUI views supporting 60 Hz and 120 Hz ProMotion displays. Swift Charts, custom vector Canvas paths for dynamic gauges, and CoreHaptics for sensory feedback. \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}[flushleft]\raggedright\small
+\item \textit{Note.} Layer responsibilities describe the conceptual framework; the archived source contains the implementation and exact type names.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+\subsection{Gamification \& Narrative Engine (BrainHUD Engagement Architecture)}
+To minimize the attrition common in multi-week EMA studies, the application integrates a science-fiction narrative framework:
+
+\begin{itemize}
+\item The Metaphor: The user takes on the role of The Navigator, an interstellar pilot operating an exploration scout vessel stranded in an uncharted star cluster.
+\item The Calibration Mechanic: Each daily micro-burst test is framed as a "Subsystem Core Alignment." Reaction accuracy and speed stability supply power cells to the vessel's propulsion system.
+\item Companion Character (AURA): An automated artificial intelligence companion (AURA--- Automated Resonance \& Utility Assistant) translates raw cognitive statistics into narrative briefings: High Battery ($\mathrm{MB}_{\mathrm{score}}$ $\ge$ 80): "Propulsion reserves optimal. Hyperspace trajectory stable. Exploration range maximized." Depleted Battery ($\mathrm{MB}_{\mathrm{score}}$ $<$ 50): "Cognitive core turbulence detected. Attentional drift registered. Initiating auxiliary life support; low-power cruise mode advised."
+\item Visual Aesthetic: The design avoids bright, over-saturated colors to limit visual fatigue. The palette employs deep space dark tones (\#0F172A) paired with subdued cool slate tones, functional cyan accents for stability, and warm amber accents to signify elevated cognitive load.
+\end{itemize}
+\subsection{Disclosure of Large Language Model (Gemini API) Integration and Scientific Isolation}
+In accordance with contemporary scholarly reporting standards on artificial intelligence in research, we explicitly document the integration, operational boundaries, and scientific isolation of large language model components within BrainHUD. The current open-source BrainHUD release (v1.0) executes 100\% deterministically offline using pre-authored static AURA companion briefings; the architecture also specifies a planned, strictly isolated optional cloud extension utilizing the Google Gemini API (proxied via a serverless Google Cloud Platform Cloud Run middleware with credentials stored in GCP Secret Manager) for dynamic narrative copy. A strict architectural firewall isolates the generative LLM layer from all experimental psychometric logic:
+
+\begin{itemize}
+\item Privacy Boundary \& Payload Isolation: The proxy payload receives exclusively high-level, anonymized summary tier strings (e.g., Mental Battery band "Optimal" / "Depleted", streak count "12", mission quadrant "Delta"). No personally identifiable information (PII), device identifiers, raw reaction times, or HealthKit telemetry are ever transmitted to the LLM middleware.
+\item Deterministic Psychometric Isolation: The Gemini API plays zero role in stimulus onset scheduling, Mach absolute timestamp acquisition, Z-score standardization, CV computation, or ex-Gaussian MLE distribution fitting. The entire psychometric measurement pipeline executes deterministically on-device. When offline or when API access is disabled, BrainHUD defaults to a pre-authored library of static narrative briefings, ensuring 100\% offline operability.
+\item Human Verification of AI Assistance: Generative AI tools were utilized solely for code prototyping and manuscript formatting support. All source code, mathematical formulations, statistical models, and textual content were independently audited, debugged, and verified by the author, who assumes sole scientific responsibility for all study outputs.
+\end{itemize}
+\section{Statistical Analysis Plan}
+\subsection{Secondary Empirical Analysis (Pillar 1)}
+Secondary behavioral psychometric evaluations were conducted across open-access human PVT repositories (OpenNeuro ds000201, $N$ = 85 complete crossover pairs contrasting Sleep-Deprived vs. Rested baseline; OpenNeuro ds007605, $N$ = 97 participants contrasting Late Quartile [trials 39--50] vs. Early Quartile [trials 1--12]; ds006222 was audited and excluded during BIDS pipeline validation due to missing trial-level reaction-time logs). Paired differences across distributional and cognitive metrics (Gaussian $\mu$, ex-Gaussian $\tau$, CV, Mental Battery score, and attentional lapse rate $>$ 500 ms) were evaluated using two-sided paired Student's $t$-tests, non-parametric Wilcoxon signed-rank tests, and standardized paired effect sizes (Cohen's $d_z$, defined as the mean within-person difference divided by its sample SD). Unadjusted exploratory p-values are reported alongside a family-wise Bonferroni-adjusted significance threshold ($\alpha_{\mathrm{adj}}$ = 0.05 / 10 = 0.005 across 10 primary paired comparisons). Distributional adequacy of maximum likelihood ex-Gaussian fits was evaluated using one-sample Kolmogorov--Smirnov (K--S) tests; because ex-Gaussian parameters ($\mu$, $\sigma$, $\tau$) were estimated directly from the evaluated empirical trial distributions rather than known a priori, nominal K--S p-values are subject to the Lilliefors caveat and may be biased upward, so K--S D statistics are interpreted descriptively as indices of distributional concordance.
+
+\subsection{Hardware Chronometry Metrics (Pillar 2)}
+Hardware metrology logs observed frame-presentation intervals across 10,000 consecutive compositor frames per refresh configuration (60 Hz standard and 120 Hz ProMotion). Temporal performance is quantified via: (1) mean observed frame interval and standard deviation (evaluating compositor stability against nominal target intervals of 16.667 ms and 8.333 ms); (2) dropped-frame percentage (estimated missing target frames from rounded observed interval divided by the target interval, as a percentage of expected frames); (3) software timer callback jitter standard deviation computed from the differences between successive Mach callback-clock intervals and display-link timestamp intervals; and (4) effective display quantization floor, reflecting the minimum theoretical latency granularity imposed by display hardware refresh cycles.
+
+\subsection{Longitudinal Linear Mixed-Effects Modeling (Pillar 3 \& Prospective Cohort Extension)}
+To evaluate parameter recovery and longitudinal sensitivity across the 300 Monte Carlo simulation replicates (100 replicates each across 0\%, 15\%, and 30\% attrition conditions), Linear Mixed-Effects Models were fitted using \texttt{statsmodels.formula.api.mixedlm} (Seabold \& Perktold, 2010). The exact model specification executed in the simulation pipeline across sessions is:
+\[
+\begin{aligned}Y_{ij}={}&\beta_0+\beta_1\mathrm{CircadianNadir}_{ij}+\beta_2\mathrm{SleepDebt}_{ij}\\ &+\beta_3\mathrm{Practice}_{ij}+\beta_4\mathrm{NullPredictor}_{ij}+u_{0i}+\epsilon_{ij}.\end{aligned}
+\]
+Here $Y_{ij}$ represents the session metric (raw mean RT or estimated ex-Gaussian $\tau$) for participant $i$ at session $j$. The fixed intercept is $\beta_0$, and $\beta_1,\beta_2,\beta_3$ are the fixed effects for circadian phase, sleep-debt indicator, and the practice term $25\exp(-\mathrm{day}/7)$, respectively. The independent standard-normal $\mathrm{NullPredictor}_{ij}$ assesses the empirical false-positive rate. The subject-specific random intercept is $u_{0i}\sim\mathcal{N}(0,\sigma_u^2)$; residual error is $\epsilon_{ij}\sim\mathcal{N}(0,\sigma_\epsilon^2)$. For prospective multi-week field deployments collecting ambient smartphone context, the inferential model extends to cumulative screen exposure, random slopes across study duration, and first-order autoregressive AR(1) residuals (Bates et al., 2015).
+\[
+\begin{aligned}
+Y_{ij}={}&\beta_0+\beta_1\mathrm{TimeOfDay}_{ij}+\beta_2\mathrm{PriorSleep}_i\\
+&+\beta_3\mathrm{ScreenTime}_{ij}+\beta_4\mathrm{Day}_{ij}+u_{0i}+u_{1i}\mathrm{Day}_{ij}+\epsilon_{ij}.
+\end{aligned}
+\]
+\subsection{Reproducible Provenance and Export Schema}
+All computational routines are deterministically versioned and tagged via Git commit hashes: physical hardware benchmark outputs are archived under commit \texttt{c84310d}, Monte Carlo simulation logs under commit \texttt{28bbf29}, secondary empirical validation results under commit \texttt{dec8e28}, and reproducible 300-DPI publication figures (\texttt{Validation/python/generate\_figures.py} and \texttt{Validation/figures/}) under commit \texttt{9a7db0d}. The validated v1.0.0 software and data release is permanently archived on Zenodo (version-specific DOI: \url{https://doi.org/10.5281/zenodo.25505502}; concept DOI for all versions: \url{https://doi.org/10.5281/zenodo.25505501}). Automated data export generates standardized CSV schemas: (1) \texttt{sessions.csv} (session timestamp, Mental Battery, CV, task accuracy, estimated ex-Gaussian $\tau$, contextual sleep duration, and active screen time); and (2) \texttt{raw\_trials.csv} (trial index, stimulus onset timestamp, touch registration timestamp, reaction latency, lapse indicator, and anticipatory indicator).
+
+\section{Results}
+\subsection{Pillar 2: Smartphone Hardware Chronometry Benchmark Results}
+Physical-device hardware chronometry was evaluated on an iPhone 17 Pro Max (model identifier \texttt{iPhone18,2}) running iOS 27.3 (Release build, Low Power Mode disabled) across 10,000 consecutive display-link frames per mode (20,000 frames total; commit \texttt{c84310d}). Across both display modes, BrainHUD recorded 0.000\% dropped frames (Table 1; Figure 2). At 60 Hz Standard, observed frame intervals averaged 16.668 $\pm$ 0.001 ms (exact SD: 0.000944 ms) with software timer jitter SD of 0.028 ms (0.028165 ms) and an effective frame-quantization floor of 16.668 ms. At 120 Hz ProMotion, observed frame intervals averaged 8.334 $\pm$ 0.001 ms (exact SD: 0.000737 ms) with software timer jitter SD of 0.049 ms (0.048932 ms), halving the display quantization floor by 50.0\% (rounded) to 8.334 ms while maintaining sub-50-microsecond software timing jitter, confirming Hypothesis 3 (H3). These measurements characterize internal display-link compositor cadence and Mach absolute time callback jitter on consumer hardware, distinct from external optical photodiode pixel rise times.
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Smartphone Hardware Chronometry and Display-Link Jitter Benchmark (BrainHUD on iPhone 17 Pro Max [iPhone18,2], iOS 27.3; $N$ = 10,000 Intervals/Mode).}
+\label{tab:1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrr@{}}
+\toprule
+\textbf{Display mode} & \shortstack{Target\\(ms)} & \shortstack{Observed\\mean (ms)} & \shortstack{Observed\\SD (ms)} & \shortstack{Dropped\\frames (\%)} & \shortstack{Timer jitter\\SD (ms)} & \shortstack{Latency\\floor (ms)} \\
+\midrule
+60 Hz Standard & 16.67 & 16.668193 & 0.000944 & 0.000000 & 0.028165 & 16.668193 \\
+120 Hz ProMotion & 8.33 & 8.334100 & 0.000737 & 0.000000 & 0.048932 & 8.334100 \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}[flushleft]\raggedright\small
+\item \textit{Note.} SD = standard deviation. Benchmarks recorded on Apple iPhone 17 Pro Max (Release build, iOS 27.3, Low Power Mode disabled; commit \texttt{c84310d}). Latency floor reflects display refresh interval quantization.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+\begin{figure}[H]
+\centering
+\caption{Physical-Device Hardware Chronometry and Mach Absolute Time Callback Jitter on iPhone 17 Pro Max.}
+\label{fig:2}
+\includegraphics[width=\linewidth]{../Validation/figures/fig2_hardware_chronometry.pdf}
+\par\smallskip\begin{minipage}{\linewidth}\raggedright\small\textit{Note.} Benchmarks executed on an Apple iPhone 17 Pro Max (\texttt{iPhone18,2}, iOS 27.3, Release build, Low Power Mode disabled; $N$ = 10,000 consecutive frames per display mode; commit \texttt{c84310d}). Panel A illustrates the 50.0\% reduction in display refresh quantization floor from 60 Hz Standard (16.668 ms) to 120 Hz ProMotion (8.334 ms) with 0.000\% dropped frames. Panel B shows sub-50-microsecond Mach absolute time software timer jitter SD across both modes (28.2 $\mu$s at 60 Hz; 48.9 $\mu$s at 120 Hz).\end{minipage}
+\end{figure}
+\subsection{Pillar 3: Monte Carlo Longitudinal Simulation and LMM Power}
+Longitudinal stability and inferential sensitivity were evaluated across 300 Monte Carlo simulation replicates (100 independent replicates per attrition condition; 50.4 million total scheduled trials; commit \texttt{28bbf29}), preserved in the archived results (Table 2; Figure 3). Across 0\%, 15\% + noise, and 30\% + noise attrition conditions, BrainHUD's sanitized ex-Gaussian MLE pipeline demonstrated consistent parameter recovery with minimal finite-sample downward bias in $\tau$ ($-$4.15 ms, $-$4.56 ms, and $-$4.55 ms) and tightly bounded RMSE (20.66 ms, 21.71 ms, and 21.73 ms), degrading by only $\sim$1.07 ms RMSE despite 30\% participant attrition and 8\% injected mobile outliers. Both ex-Gaussian $\tau$ and raw RT achieved 100.0\% LMM statistical power across all 100 replicates in every condition, while empirical Type I error on an uncoupled null predictor remained well-calibrated at 3.0\% (safely below the nominal $\alpha$ = 5.0\% threshold), confirming Hypothesis 2 (H2).
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Monte Carlo Parameter Recovery Accuracy and Linear Mixed-Effects Model (LMM) Power ($N$ = 50 $\times$ 42 Days $\times$ 2 Sessions/Day $\times$ 40 Trials; 50.4 Million Scheduled Trials).}
+\label{tab:2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrr@{}}
+\toprule
+\textbf{Simulated condition} & \shortstack{Repli-\\cates} & \shortstack{$\tau$ bias\\(ms)} & \shortstack{$\tau$ RMSE\\(ms)} & \shortstack{LMM $\tau$\\power (\%)} & \shortstack{LMM raw RT\\power (\%)} & \shortstack{Empirical\\FPR (\%)} \\
+\midrule
+0\% Attrition (Ideal) & 100 & -4.145 & 20.656 & 100.0 & 100.0 & 3.0 \\
+15\% Attrition + Mobile Noise & 100 & -4.564 & 21.707 & 100.0 & 100.0 & 3.0 \\
+30\% Attrition + Mobile Noise & 100 & -4.546 & 21.725 & 100.0 & 100.0 & 3.0 \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}[flushleft]\raggedright\small
+\item \textit{Note.} RMSE = root mean square error; LMM = linear mixed-effects model; RT = reaction time; FPR = false-positive rate. Simulations evaluated across 300 replicates (50.4 million scheduled trials; commit \texttt{28bbf29}) with deterministic seeding.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+\begin{figure}[H]
+\centering
+\caption{Monte Carlo Longitudinal Ex-Gaussian $\tau$ Parameter Recovery and Linear Mixed-Effects Model (LMM) Power Across Attrition Conditions.}
+\label{fig:3}
+\includegraphics[width=\linewidth]{../Validation/figures/fig3_monte_carlo_recovery.pdf}
+\par\smallskip\begin{minipage}{\linewidth}\raggedright\small\textit{Note.} Results across 300 independent longitudinal replicates ($N$ = 50 simulated participants $\times$ 42 days $\times$ 2 sessions/day $\times$ 40 trials; 50.4 million scheduled trials; commit \texttt{28bbf29}). Panel A depicts ex-Gaussian $\tau$ recovery RMSE (20.66--21.73 ms) and absolute downward bias (4.15--4.56 ms) across 0\%, 15\% + noise, and 30\% + noise conditions. Panel B compares LMM statistical power for $\tau$ (100.0\%) and raw RT (100.0\%) against calibrated empirical Type I error (3.0\%) relative to the nominal $\alpha$ = 5.0\% threshold.\end{minipage}
+\end{figure}
+\subsection{Pillar 1: Secondary Empirical Validation on Public Human PVT Datasets}
+Secondary psychometric validation was evaluated across 268 eligible full sessions (462 total subject/session/quartile metric instances) from OpenNeuro ds000201 (Stockholm Sleepy Brain Study) and ds007605 (EPOC), with ds006222 excluded during initial BIDS screening due to absent trial-level reaction-time logs. Full-session ex-Gaussian maximum likelihood fits demonstrated high distributional concordance across both cohorts: ds000201 Rested sessions achieved a mean Kolmogorov--Smirnov D of 0.099 (median nominal $p$ = 0.769), and ds007605 EPOC Baseline sessions achieved a mean K--S D of 0.082 (median nominal $p$ = 0.892).
+
+In the Stockholm Sleepy Brain crossover cohort (ds000201, $N$ = 85 complete pairs, Sleep-Deprived minus Rested; unadjusted exploratory paired tests; Tables 3 and 4; Figure 4), conventional Gaussian mean RT ($\mu$: +2.01 ms, Cohen's $d_z$ = 0.097, paired t $p$ = 0.372, Wilcoxon $p$ = 0.692), intra-session CV (+0.0028, $d_z$ = 0.023, t $p$ = 0.834, Wilcoxon $p$ = 0.876), ex-Gaussian $\tau$ (+0.36 ms, $d_z$ = 0.017, t $p$ = 0.879, Wilcoxon $p$ = 0.485), and attentional lapse rate $>$ 500 ms (+0.10 percentage points, $d_z$ = 0.041, t $p$ = 0.705, Wilcoxon $p$ = 0.922) did not exhibit statistically significant shifts under mild partial sleep restriction. In contrast, the rested-reference-anchored composite Mental Battery score declined significantly by $-$3.96 points (99.55 $\pm$ 0.65 rested vs. 95.59 $\pm$ 8.03 sleep-deprived; $d_z$ = $-$0.489, paired t $p$ = $2.13\times 10^{-5}$, Wilcoxon signed-rank $p$ = $2.11\times 10^{-5}$), capturing cumulative multidimensional divergence while highlighting upper-bound ceiling compression on baseline calibration.
+
+In the EPOC sustained vigilance cohort (ds007605, $N$ = 97, Late Quartile [trials 39--50] minus Early Quartile [trials 1--12]; unadjusted exploratory paired tests), time-on-task vigilance decrement produced marked, highly significant increases in Gaussian $\mu$ (+23.68 ms, $d_z$ = 0.573, paired t $p$ = $1.66\times 10^{-7}$, Wilcoxon $p$ = $4.85\times 10^{-7}$) and attentional lapse rate $>$ 500 ms (+4.12 percentage points, from 2.32\% to 6.44\%; $d_z$ = 0.325, paired t $p$ = 0.00185, Wilcoxon $p$ = 0.000933). Conversely, within these brief 12-trial quartile bins, CV (+0.0004, $d_z$ = 0.004, t $p$ = 0.965), Mental Battery ($-$0.44 points, $d_z$ = $-$0.045, t $p$ = 0.657), and ex-Gaussian $\tau$ ($-$1.18 ms, $d_z$ = $-$0.028, t $p$ = 0.782, with estimation SD widening from 28.35 ms to 38.61 ms) showed no statistically significant separation. Importantly, all three significant paired effects across the two cohorts (ds000201 Mental Battery $p$ = $2.13\times 10^{-5}$; ds007605 Gaussian $\mu$ $p$ = $1.66\times 10^{-7}$; ds007605 lapse rate $p$ = 0.00185) survive strict Bonferroni family-wise correction ($\alpha_{\mathrm{adj}}$ = 0.005 across 10 paired tests). These empirical outcomes qualify Hypothesis 1 (H1), showing that while Gaussian $\mu$ and lapse rate reliably capture acute vigilance decline in micro-windows, single-session ex-Gaussian $\tau$ estimation exhibits high finite-sample variance in bins under 30--40 trials.
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Secondary Empirical Validation Across Public OpenNeuro Human PVT Datasets (Mean $\pm$ SD).}
+\label{tab:3}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{0.16\linewidth}rYYYYYYP{0.21\linewidth}@{}}
+\toprule
+\textbf{Dataset and condition} & \textbf{$N$} & \shortstack{$\mu$\\(ms)} & \shortstack{$\sigma$\\(ms)} & \shortstack{$\tau$\\(ms)} & CV & \shortstack{Mental\\Battery} & \shortstack{Lapse\\(\%)} & \textbf{Fit / comparison} \\
+\midrule
+ds000201 (Rested) & 85 & \shortstack{212.04 $\pm$\\24.25} & \shortstack{14.21 $\pm$\\9.24} & \shortstack{49.63 $\pm$\\18.05} & \shortstack{0.225 $\pm$\\0.091} & \shortstack{99.55 $\pm$\\0.65} & \shortstack{1.14 $\pm$\\1.89} & $D=0.099$; median $p=0.769$ \\
+ds000201 (Sleep-Deprived) & 85 & \shortstack{214.06 $\pm$\\27.67} & \shortstack{14.69 $\pm$\\9.93} & \shortstack{49.99 $\pm$\\20.21} & \shortstack{0.228 $\pm$\\0.119} & \shortstack{95.59 $\pm$\\8.03} & \shortstack{1.25 $\pm$\\2.29} & MB $d_z=-0.489$ ($p=2.13\times10^{-5}$); $\tau$ $d_z=0.017$ ($p=0.879$) \\
+ds007605 (EPOC Baseline) & 97 & \shortstack{282.35 $\pm$\\47.55} & \shortstack{24.38 $\pm$\\14.63} & \shortstack{46.18 $\pm$\\29.39} & \shortstack{0.166 $\pm$\\0.054} & \shortstack{96.74 $\pm$\\6.37} & \shortstack{4.10 $\pm$\\9.64} & $D=0.082$; median $p=0.892$ \\
+ds007605 (Early Quartile, trials 1--12) & 97 & \shortstack{277.69 $\pm$\\43.53} & \shortstack{16.04 $\pm$\\16.50} & \shortstack{38.47 $\pm$\\28.35} & \shortstack{0.148 $\pm$\\0.075} & \shortstack{97.11 $\pm$\\7.27} & \shortstack{2.32 $\pm$\\5.74} & $D=0.163$; median $p=0.903$ \\
+ds007605 (Late Quartile, trials 39--50) & 97 & \shortstack{301.36 $\pm$\\62.70} & \shortstack{22.75 $\pm$\\20.02} & \shortstack{37.28 $\pm$\\38.61} & \shortstack{0.149 $\pm$\\0.064} & \shortstack{96.68 $\pm$\\7.10} & \shortstack{6.44 $\pm$\\15.75} & $\mu$ $d_z=0.573$ ($p=1.66\times10^{-7}$); lapse $d_z=0.325$ ($p=0.00185$); $\tau$ $d_z=-0.028$ ($p=0.782$) \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}[flushleft]\raggedright\small
+\item \textit{Note.} $N$ = sample size; $\mu$ = Gaussian mean latency; $\sigma$ = Gaussian standard deviation; $\tau$ = exponential tail parameter; CV = coefficient of variation; MB = Mental Battery score; lapse rate = raw responses $>$ 500 ms divided by all original trial slots. K--S D = Kolmogorov--Smirnov statistic. The ds006222 dataset was screened and excluded due to unavailable trial-level reaction-time logs. Nominal K--S p-values are descriptive because parameters were fitted to the evaluated sample. All paired tests are two-sided exploratory comparisons (commit \texttt{dec8e28}); paired p-values in this table are from paired $t$-tests. See Table 4 for all comparisons.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Paired Within-Subject Statistical Comparisons Across OpenNeuro PVT Cohorts.}
+\label{tab:4}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}LrrrrL@{}}
+\toprule
+\textbf{Metric} & \shortstack{Mean\\difference} & $d_z$ & \shortstack{Paired $t$\\$p$} & \shortstack{Wilcoxon\\$p$} & \textbf{Bonferroni} \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{ds000201: Sleep-Deprived minus Rested ($N=85$)}}\\
+Gaussian $\mu$ (ms) & $+2.01$ & $0.097$ & $0.372403$ & $0.6917$ & Nonsignificant \\
+CV & $+0.0028$ & $0.023$ & $0.833641$ & $0.876386$ & Nonsignificant \\
+Mental Battery & $-3.96$ & $-0.489$ & $2.13\times 10^{-5}$ & $2.11\times 10^{-5}$ & Significant \\
+Ex-Gaussian $\tau$ (ms) & $+0.36$ & $0.017$ & $0.878975$ & $0.48462$ & Nonsignificant \\
+Lapse rate (pp) & $+0.10$ & $0.041$ & $0.705308$ & $0.921644$ & Nonsignificant \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{ds007605: Late Quartile minus Early Quartile ($N=97$)}}\\
+Gaussian $\mu$ (ms) & $+23.68$ & $0.573$ & $1.66\times 10^{-7}$ & $4.85\times 10^{-7}$ & Significant \\
+CV & $+0.0004$ & $0.004$ & $0.965358$ & $0.459642$ & Nonsignificant \\
+Mental Battery & $-0.44$ & $-0.045$ & $0.656705$ & $0.26487$ & Nonsignificant \\
+Ex-Gaussian $\tau$ (ms) & $-1.18$ & $-0.028$ & $0.782071$ & $0.788647$ & Nonsignificant \\
+Lapse rate (pp) & $+4.12$ & $0.325$ & $0.001845$ & $0.000933$ & Significant \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}[flushleft]\raggedright\small
+\item \textit{Note.} $N$ = 85 complete crossover pairs for ds000201; $N$ = 97 participants for ds007605. pp = percentage points. Family-wise Bonferroni-adjusted threshold $\alpha_{\mathrm{adj}}$ = 0.05 / 10 = 0.005. All unadjusted paired $t$-test and Wilcoxon p-values are drawn from commit \texttt{dec8e28}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+\begin{figure}[H]
+\centering
+\caption{Secondary Empirical Validation Across Public OpenNeuro Human Psychomotor Vigilance Task (PVT) Cohorts.}
+\label{fig:4}
+\includegraphics[width=\linewidth]{../Validation/figures/fig4_openneuro_validation.pdf}
+\par\smallskip\begin{minipage}{\linewidth}\raggedright\small\textit{Note.} Empirical distributions derived from CC0-licensed OpenNeuro behavioral archives (commit \texttt{dec8e28}). Panel A shows the significant time-on-task shift in Gaussian $\mu$ across ds007605 ($N$ = 97, Late vs. Early Quartile: +23.68 ms, $d_z$ = 0.573, $p$ = $1.66\times 10^{-7}$). Panel B contrasts the significant increase in attentional lapses $>$ 500 ms (+4.12 percentage points, $p$ = 0.00185) against widened 12-trial ex-Gaussian $\tau$ variance (SD rising from 28.35 to 38.61 ms, nonsignificant), illustrating the $\ge$ 30--40 trial boundary condition. Panel C displays the rested-anchored Mental Battery score decline under partial sleep restriction in ds000201 ($N$ = 85 complete crossover pairs: $-$3.96 points, $d_z$ = $-$0.489, $p$ = $2.13\times 10^{-5}$), illustrating rested baseline ceiling compression near 100.\end{minipage}
+\end{figure}
+\section{Data Ethics, Privacy \& Governance}
+\subsection{Ethics Exemption \& Secondary Open-Data Governance}
+This methodological and validation study recruits no prospective human participants and collects no new human-subject telemetry. All empirical human PVT data analyzed in Pillar 1 consist exclusively of pre-existing, fully de-identified, publicly archived datasets distributed under Creative Commons Zero (CC0) licenses via OpenNeuro: The Stockholm Sleepy Brain Study (ds000201, v1.0.3; Nilsonne et al., 2020) and EPOC (ds007605, v1.0.3; Neumann et al., 2026). A third public dataset, Multisensory Flicker (ds006222, v1.0.1; Attokaren \& Singer, 2026), was screened during BIDS pipeline auditing and excluded from numerical evaluation due to absent trial-level reaction-time logs. Each dataset was originally collected under institutional ethical approval by its respective originating research team. Under US 45 CFR 46.104(d)(4) and ICMR National Ethical Guidelines, secondary computational analysis of publicly available, de-identified open data is exempt from institutional review board (IRB) review.
+
+\subsection{Privacy-by-Design Architecture for Future Field Deployments}
+To facilitate future IRB-approved prospective field studies by academic and clinical research groups utilizing the open-source BrainHUD codebase, the client architecture enforces strict privacy preservation and data minimization:
+
+\begin{itemize}
+\item Local-First Architecture: Metric extraction, rolling statistics, and ex-Gaussian parameter estimations occur entirely on-device via native Swift algorithms. No raw behavioral data is transmitted to remote cloud infrastructure.
+\item Hardware-Level Encryption: The underlying \texttt{SwiftData} and SQLite stores are protected using iOS Class A data protection keys, meaning files cannot be accessed or read while the host device is locked.
+\item Zero Commercial Telemetry: The application integrates no third-party analytic trackers, marketing SDKs, or behavioral telemetry frameworks.
+\end{itemize}
+\section{Discussion}
+\subsection{Theoretical \& Methodological Contributions}
+\begin{enumerate}
+\item Empirical Boundary Conditions for Ambulatory Ex-Gaussian Modeling: Secondary evaluation across 268 human PVT sessions confirmed strong full-session ex-Gaussian distributional fit (mean K--S D = 0.082--0.099) while revealing critical practical limits: in 12-trial quartile micro-windows (ds007605), time-on-task fatigue manifested robustly in Gaussian $\mu$ (+23.68 ms) and lapse rate ($>$ 500 ms, +4.12 percentage points) rather than single-bin $\tau$, where small-sample estimation variance rose sharply (SD = 38.61 ms). Combined with Pillar 3's Monte Carlo recovery at 40 trials/session, these findings establish that mobile EMA systems should compute lapse rates and $\mu$ immediately per micro-burst while reserving ex-Gaussian $\tau$ estimation for $\ge$ 30--40 trial sessions or 7-day rolling pooled windows.
+\item Metrological Chronometry Verification: Physical-device benchmarks on an iPhone 17 Pro Max confirmed 0.000\% dropped frames across 20,000 frames, sub-50-microsecond software callback jitter, and a 50.0\% display quantization reduction on 120 Hz ProMotion displays (8.334 ms vs. 16.668 ms), validating Swift Actor + Mach absolute time architecture for ambulatory timing.
+\item Simulation-Proven Longitudinal Robustness: Across 50.4 million simulated trials, automated sanitization paired with 7-day rolling baselines and LMM inference preserved 100.0\% statistical power, minimal RMSE degradation (+1.07 ms), and a well-calibrated 3.0\% false-positive rate even under 30\% participant attrition and 8\% mobile response artifacts.
+\end{enumerate}
+\subsection{Strengths and Limitations}
+\begin{itemize}
+\item Mental Battery Ceiling Asymmetry \& Composite Scaling: In ds000201, anchoring the bounded [0, 100] Mental Battery index to each participant's rested session placed rested scores near ceiling (99.55 $\pm$ 0.65), causing asymmetric downward sensitivity ($-$3.96 points, $d_z$ = $-$0.489) even when individual components ($\mu$, CV, $\tau$) showed nonsignificant mean shifts under partial sleep restriction. Future iterations should evaluate centered baselines (e.g., baseline = 80 or uncapped continuous readiness indices) to eliminate ceiling compression in inferential testing.
+\item External Optical Latency \& Secondary Dataset Constraints: Physical chronometry measured internal \texttt{CADisplayLink} cadence and Mach timer jitter rather than external photodiode OLED pixel rise latency; additionally, ds006222 (v1.0.1) lacked public trial-level PsychoPy RT logs and was excluded, and secondary paired comparisons across ds000201 and ds007605 were exploratory and not preregistered (though all three primary findings survive strict family-wise Bonferroni correction at $\alpha_{\mathrm{adj}}$ = 0.005).
+\item Absence of Prospective Longitudinal Field Telemetry: This manuscript validates the psychometric, chronometric, and mathematical pipelines using secondary human datasets, automated hardware benchmarking, and synthetic cohorts rather than a newly recruited prospective clinical cohort. While this fulfills rigorous methodological validation standards, clinical efficacy in active workplace cohorts remains to be evaluated in prospective trials.
+\item Touchscreen Hardware Heterogeneity: The 60 Hz and 120 Hz ProMotion display modes differ by approximately 8.3 ms in frame-quantization floors. Digitizer polling rates may independently affect touch registration. Although within-subject standardization controls for static offsets within individual devices, cross-device comparisons require hardware metadata covariates.
+\item Initial Learning Trajectories: Practice effects remain pronounced during the first 3 to 5 days of motor familiarity, necessitating burn-in exclusion or dynamic rolling baseline models to prevent false fatigue classifications.
+\end{itemize}
+\subsection{Future Directions}
+\begin{itemize}
+\item Prospective Multi-Week Clinical Cohorts: Deploying the open-source BrainHUD platform in prospective IRB-approved clinical and occupational trials to assess real-world burnout prediction, longitudinal compliance, and dynamic baseline calibration over multi-month workplace deployments.
+\item Cross-Platform Android Chronometry: Adapting the low-latency capture engine to Android using the Android NDK and AAudio/Choreographer APIs to characterize digitizer latency distributions across fragmented mobile hardware ecosystems.
+\item Multimodal Sensor Fusion: Synchronizing micro-reaction latencies with continuous physiological telemetry (e.g., Apple Watch HRV and passive screen-state engagement) to model the autonomic nervous system correlates of mental exhaustion.
+\end{itemize}
+\subsection{Conclusion}
+BrainHUD establishes an open-source, high-precision mobile psychometric architecture for longitudinal reaction time assessment and attentional lapse decomposition. By validating the framework through an ethics-exempt three-pillar protocol combining secondary human PVT benchmark analysis, physical-device chronometry, and synthetic Monte Carlo cohorts, this study demonstrates that commercial mobile hardware achieves sub-50-microsecond software timing jitter and halved frame-quantization floors (8.33 ms) on modern 120 Hz ProMotion displays. Psychometrically, our findings delineate critical operational boundaries: while acute micro-burst testing reliably captures fatigue via Gaussian mean shifts and lapse rates, ex-Gaussian exponential tail ($\tau$) modeling requires sufficient trial densities ($\ge$ 30--40 trials or 7-day rolling pooling) to prevent finite-sample variance inflation. By decoupling generative narrative gamification from deterministic psychometric scoring, BrainHUD offers a rigorous, reproducible, open-science foundation for future ambulatory cognitive monitoring in research and workplace environments.
+
+\section*{Open-Science Declarations}
+\begin{samepage}
+\noindent\textbf{Open Science \& Data Availability.} All human psychomotor vigilance datasets analyzed in this study are publicly archived under CC0 licenses on OpenNeuro: The Stockholm Sleepy Brain Study (ds000201, v1.0.3; \href{https://doi.org/10.18112/openneuro.ds000201.v1.0.3}{10.18112/openneuro.ds000201.v1.0.3}) and EPOC (ds007605, v1.0.3; \href{https://doi.org/10.18112/openneuro.ds007605.v1.0.3}{10.18112/openneuro.ds007605.v1.0.3}). OpenNeuro ds006222 (v1.0.1; \href{https://doi.org/10.18112/openneuro.ds006222.v1.0.1}{10.18112/openneuro.ds006222.v1.0.1}) was screened and excluded due to unavailable trial-level reaction-time logs. Verified hardware benchmark outputs (commit \texttt{c84310d}), Monte Carlo simulation logs (commit \texttt{28bbf29}), empirical validation tables and paired effect sizes (commit \texttt{dec8e28}), and reproducible 300-DPI publication figures and plotting scripts (commit \texttt{9a7db0d}) are publicly deposited on GitHub (\url{https://github.com/anupambharti/brainhud-psychometrics}) and permanently archived as Release v1.0.0 on Zenodo (version-specific DOI: \url{https://doi.org/10.5281/zenodo.25505502}; concept DOI for all versions: \url{https://doi.org/10.5281/zenodo.25505501}).\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Code Availability.} The complete BrainHUD iOS software implementation (including the sub-millisecond Swift \texttt{TimingEngine}, ex-Gaussian maximum likelihood estimation routines, and diagnostic chronometry tools) and all reproducible Python validation and plotting scripts are released under the open-source MIT License on GitHub (\url{https://github.com/anupambharti/brainhud-psychometrics}) and permanently archived as Release v1.0.0 on Zenodo (\url{https://doi.org/10.5281/zenodo.25505502}; concept DOI: \url{https://doi.org/10.5281/zenodo.25505501}).\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Acknowledgements.} The author acknowledges the OpenNeuro contributors (Nilsonne et al., 2020; Neumann et al., 2026; Attokaren \& Singer, 2026) for making raw behavioral psychomotor vigilance datasets openly available under CC0 licenses, and the open-source scientific communities behind Swift, Python, and R.\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Author Contributions (CRediT Statement).} A.B. conceived and designed the study, developed the mathematical normalization models and ex-Gaussian estimation algorithms, engineered the native iOS software architecture and hardware timing benchmarks, implemented the Monte Carlo simulation suite, curated and analyzed the secondary OpenNeuro datasets, drafted the manuscript, and approved the final submitted version.\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Funding.} The author received no financial support for the research, authorship, and/or publication of this article.\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Competing Interests.} The author declares no competing financial or non-financial interests.\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Ethics Approval \& Consent to Participate.} Not applicable. No human participants were recruited, consented, or prospectively tested for the research reported in this manuscript. All human behavioral data analyzed in this work are secondary, de-identified datasets retrieved from public open-access repositories (OpenNeuro ds000201 and ds007605; ds006222 was screened during BIDS auditing and excluded due to missing trial-level reaction-time logs) under CC0 licenses. Secondary analysis of publicly accessible, de-identified data is exempt from institutional review board oversight (US 45 CFR 46.104(d)(4); ICMR National Ethical Guidelines).\par
+\end{samepage}
+\medskip
+\begin{samepage}
+\noindent\textbf{Use of Artificial Intelligence \& Large Language Models.} The BrainHUD architecture specifies a planned optional cloud extension utilizing the Google Gemini API strictly for non-psychometric companion narrative dialogue (AURA), completely isolated from all timing, scoring, and statistical routines; the validated v1.0 open-source release operates 100\% deterministically offline using static narrative briefings. Generative AI tools were utilized for code prototyping and manuscript formatting support; all code, equations, and text were independently audited, debugged, and verified by the author, who assumes sole scientific responsibility.\par
+\end{samepage}
+\medskip
+\clearpage
+\section{References}
+\reference{Anwyl-Irvine, A., Dalmaijer, E. S., Hodges, N., \& Evershed, J. K. (2021). Realistic precision and accuracy of online experiment platforms, web browsers, and devices. \textit{Behavior Research Methods, 53}(4), 1407--1425. \url{https://doi.org/10.3758/s13428-020-01501-5}}
+\reference{Attokaren, M., \& Singer, A. (2026). \textit{MultisensoryFlickerHealthyYoungAdults\_AllSubjectsRawData}  (Version 1.0.1) [Dataset]. OpenNeuro. \url{https://doi.org/10.18112/openneuro.ds006222.v1.0.1}}
+\reference{Basner, M., \& Dinges, D. F. (2011). Maximizing sensitivity of the psychomotor vigilance test (PVT) to sleep loss. \textit{Sleep, 34}(5), 581--591. \url{https://doi.org/10.1093/sleep/34.5.581}}
+\reference{Basner, M., Mollicone, D., \& Dinges, D. F. (2011). Validity and sensitivity of a brief psychomotor vigilance test (PVT-B) to total and partial sleep deprivation. \textit{Acta Astronautica, 69}(11--12), 949--959. \url{https://doi.org/10.1016/j.actaastro.2011.07.015}}
+\reference{Bates, D., Mächler, M., Bolker, B., \& Walker, S. (2015). Fitting linear mixed-effects models using lme4. \textit{Journal of Statistical Software, 67}(1), 1--48. \url{https://doi.org/10.18637/jss.v067.i01}}
+\reference{Bridges, D., Pitiot, A., MacAskill, M. R., \& Peirce, J. W. (2020). The timing mega-study: Comparing a range of experiment generators, both lab-based and online. \textit{PeerJ, 8}, e9414. \url{https://doi.org/10.7717/peerj.9414}}
+\reference{Csikszentmihalyi, M. (1990). \textit{Flow: The psychology of optimal experience}. Harper \& Row.}
+\reference{Dinges, D. F., \& Powell, J. W. (1985). Microcomputer analyses of performance on a portable, simple visual RT task during sustained operations. \textit{Behavior Research Methods, Instruments, \& Computers, 17}(6), 652--655. \url{https://doi.org/10.3758/BF03200977}}
+\reference{Heathcote, A., Popiel, S. J., \& Mewhort, D. J. (1991). Analysis of response time distributions: An example using the Stroop task. \textit{Psychological Bulletin, 109}(2), 340--347. \url{https://doi.org/10.1037/0033-2909.109.2.340}}
+\reference{Jaeggi, S. M., Buschkuehl, M., Perrig, W. J., \& Meier, B. (2010). The concurrent validity of the N-back task as a working memory measure. \textit{Memory, 18}(4), 394--412. \url{https://doi.org/10.1080/09658211003702171}}
+\reference{Kirchner, W. K. (1958). Age differences in short-term retention of rapidly changing information. \textit{Journal of Experimental Psychology, 55}(4), 352--358. \url{https://doi.org/10.1037/h0043688}}
+\reference{Lim, J., \& Dinges, D. F. (2008). Sleep deprivation and vigilant attention. \textit{Annals of the New York Academy of Sciences, 1129}(1), 305--322. \url{https://doi.org/10.1196/annals.1417.002}}
+\reference{Luce, R. D. (1986). \textit{Response times: Their role in inferring elementary mental organization}. Oxford University Press.}
+\reference{Markiewicz, C. J., Gorgolewski, K. J., Feingold, F., Blair, R., Halchenko, Y. O., Miller, E., Hardcastle, N., Wexler, J., Esteban, O., Gonçalves, M., Jwa, A., \& Poldrack, R. A. (2021). The OpenNeuro resource for sharing of neuroscience data. \textit{eLife, 10}, e71774. \url{https://doi.org/10.7554/eLife.71774}}
+\reference{Matzke, D., \& Wagenmakers, E. J. (2009). Psychological interpretation of the ex-Gaussian and shifted Wald parameters: A diffusion model analysis. \textit{Psychonomic Bulletin \& Review, 16}(5), 798--817. \url{https://doi.org/10.3758/PBR.16.5.798}}
+\reference{Neumann, C., Geritz, J., Keil, J., Maetzler, W., \& Welzel, J. (2026). \textit{EPOC}  (Version 1.0.3) [Dataset]. OpenNeuro. \url{https://doi.org/10.18112/openneuro.ds007605.v1.0.3}}
+\reference{Nilsonne, G., Tamm, S., d'Onofrio, P., Thuné, H. Å., Schwarz, J., Lavebratt, C., Liu, J. J., Månsson, K. N. T., Sundelin, T., Axelsson, J., Fransson, P., Kecklund, G., Fischer, H., Lekander, M., \& Åkerstedt, T. (2020). \textit{The Stockholm Sleepy Brain Study: Effects of sleep deprivation on cognitive and emotional processing in young and old}  (Version 1.0.3) [Dataset]. OpenNeuro. \url{https://doi.org/10.18112/openneuro.ds000201.v1.0.3}}
+\reference{Peirce, J., Gray, J. R., Simpson, S., MacAskill, M., Höchenberger, R., Sogo, H., Kastman, E., \& Lindeløv, J. K. (2019). PsychoPy2: Experiments in behavior made easy. \textit{Behavior Research Methods, 51}(1), 195--203. \url{https://doi.org/10.3758/s13428-018-01193-y}}
+\reference{Ratcliff, R. (1979). Group reaction time distributions and an analysis of distribution statistics. \textit{Psychological Bulletin, 86}(3), 446--461. \url{https://doi.org/10.1037/0033-2909.86.3.446}}
+\reference{Seabold, S., \& Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. In S. van der Walt \& J. Millman (Eds.), \textit{Proceedings of the 9th Python in Science Conference}  (pp. 92--96). \url{https://doi.org/10.25080/Majora-92bf1922-011}}
+\reference{Shiffman, S., Stone, A. A., \& Hufford, M. R. (2008). Ecological momentary assessment. \textit{Annual Review of Clinical Psychology, 4}, 1--32. \url{https://doi.org/10.1146/annurev.clinpsy.3.022806.091415}}
+\reference{Van Zandt, T. (2000). How to fit a response time distribution. \textit{Psychonomic Bulletin \& Review, 7}(3), 424--465. \url{https://doi.org/10.3758/BF03214357}}
+\end{document}
