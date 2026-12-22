@@ -120,8 +120,8 @@ def panel_header(ax, letter: str, title: str, y: float = 1.065) -> None:
             va="bottom", fontsize=10.5, fontweight="bold")
 
 
-def save_figure(fig, stem: str) -> None:
-    """Write a fixed-size 300-dpi PNG and a matching vector PDF.
+def save_figure(fig, stem: str, *, pad_inches: float = 0) -> None:
+    """Write a 300-dpi PNG and matching vector PDF with optional outer padding.
 
     Include the white canvas in the tight bounding box to retain the requested
     physical dimensions and the intentionally laid-out margins.
@@ -136,7 +136,7 @@ def save_figure(fig, stem: str) -> None:
                     or box.y1 > canvas.y1 + 1):
                 raise RuntimeError(f"{stem}: text outside the figure: {artist.get_text()!r}")
     options = dict(dpi=DPI, facecolor=WHITE, bbox_inches="tight",
-                   bbox_extra_artists=[fig.patch], pad_inches=0)
+                   bbox_extra_artists=[fig.patch], pad_inches=pad_inches)
     fig.savefig(FIGURES / f"{stem}.png", **options,
                 metadata={"Software": "BrainHUD generate_figures.py"})
     # Remove clock-dependent metadata so repeat exports are byte-reproducible.
@@ -202,30 +202,30 @@ def figure_architecture() -> None:
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 1), ylim=(0, 1))
     ax.set_axis_off()
     heading(fig, "BrainHUD layered system architecture",
-            "Manuscript MVVM component roles and optional narrative integration")
+            "Archived native Swift component roles and planned narrative integration")
     ax.text(0.035, 0.852, "NATIVE iOS  |  DETERMINISTIC OFFLINE CORE",
             fontsize=10, color=NAVY, fontweight="bold", va="center")
 
     layers = [
         (0.681, 0.145, "View layer", "SwiftUI · adaptive 60–120 Hz ProMotion", [
-            ("TaskContainerView", ""),
-            ("BatteryGaugeView", ""),
-            ("TelemetryChartView", ""),
+            ("TaskArenaView", ""),
+            ("BatteryGauge", ""),
+            ("InsightsView", ""),
         ]),
         (0.502, 0.145, "ViewModel layer", "@Observable", [
-            ("TaskSessionViewModel", ""),
-            ("DashboardViewModel", ""),
-            ("StorylineViewModel", ""),
+            ("TaskArenaModel", ""),
+            ("ResearchStore", ""),
+            ("SleepMonitor", ""),
         ]),
         (0.278, 0.190, "Service / engine layer", "Native Swift · offline processing", [
             ("TimingEngine", "Swift Actor\nCACurrentMediaTime()"),
-            ("AnalyticsEngine", "Offline Z-score, CV\nEx-Gaussian MLE"),
-            ("ContextCorrelationService", "Read-only HealthKit"),
+            ("AnalyticsEngine", "Rolling baseline\nZ-score, CV, score"),
+            ("ExGaussianMLE", "Offline distribution fitting"),
         ]),
         (0.060, 0.184, "Model layer", "Local protected persistence", [
-            ("SwiftData entities", "Session and trial records"),
+            ("SessionRecord", "SwiftData; Session and Trial"),
             ("Class A encrypted\nlocal store", "NSFileProtectionComplete"),
-            ("Research export", "CSV / JSON"),
+            ("ResearchExport", "CSV / JSON"),
         ]),
     ]
     for y, h, title, detail, components in layers:
@@ -300,7 +300,7 @@ def hardware_figure(hardware: pd.DataFrame) -> None:
     x = np.arange(len(modes))
 
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(10, 4.2))
-    fig.subplots_adjust(left=0.085, right=0.973, bottom=0.205, top=0.790, wspace=0.32)
+    fig.subplots_adjust(left=0.085, right=0.973, bottom=0.235, top=0.775, wspace=0.32)
     model = hardware.device_model.iloc[0]
     model_name = "iPhone 17 Pro Max" if model == "iPhone18,2" else model
     low_power = bool(hardware.low_power_mode_enabled.iloc[0])
@@ -351,9 +351,9 @@ def hardware_figure(hardware: pd.DataFrame) -> None:
                       else "Reference 50 μs (0.05 ms)")
     ax_b.text(0.5, 59, threshold_text, color=NAVY, ha="center", va="center",
               fontsize=9.2, fontweight="bold")
-    fig.text(0.035, 0.026, "Dashed vermilion markers indicate the nominal frame interval (A) and 50 μs reference (B).",
+    fig.text(0.035, 0.045, "Dashed vermilion markers indicate the nominal frame interval (A) and 50 μs reference (B).",
              ha="left", va="bottom", color=SLATE, fontsize=8.0)
-    save_figure(fig, "fig2_hardware_chronometry")
+    save_figure(fig, "fig2_hardware_chronometry", pad_inches=0.18)
 
 
 def monte_carlo_figure(simulation: pd.DataFrame) -> None:
@@ -474,10 +474,10 @@ def paired_annotation(pairs: pd.DataFrame, values: pd.DataFrame, dataset: str,
 
 
 def p_text(p_value: float) -> str:
-    if p_value < 0.001:
+    if p_value < 0.0001:
         exp = int(math.floor(math.log10(p_value)))
         return rf"$p = {p_value / 10**exp:.2f}\times10^{{{exp}}}$"
-    return rf"$p = {p_value:.3g}$"
+    return rf"$p = {p_value:.4f}$"
 
 
 def subject_panel(ax, values: pd.DataFrame, ylabel: str, rng: np.random.Generator) -> None:
@@ -537,7 +537,7 @@ def tau_inset(ax, tau: pd.DataFrame, tau_p: float, trials_per_bin: int) -> None:
     inset.grid(axis="y", linestyle="--", alpha=0.25)
     inset.spines["top"].set_visible(False)
     inset.spines["right"].set_visible(False)
-    ax.text(0.045, 0.567, f"Paired τ mean p = {tau_p:.3f} (n.s.)",
+    ax.text(0.045, 0.567, f"Paired τ mean {p_text(tau_p)} (n.s.)",
             transform=ax.transAxes, fontsize=7.4, ha="left", va="top", zorder=7)
     ax.text(0.045, 0.49, f"{trials_per_bin}/bin · target ≥30–40 trials",
             transform=ax.transAxes, fontsize=7.4, ha="left", va="top",
@@ -577,8 +577,9 @@ def openneuro_figure(subjects: pd.DataFrame, summary: pd.DataFrame,
 
     rng = np.random.default_rng(JITTER_SEED)
     fig, (ax_a, ax_b, ax_c) = plt.subplots(1, 3, figsize=(13.5, 4.4))
-    fig.subplots_adjust(left=0.060, right=0.980, bottom=0.215, top=0.735, wspace=0.39)
-    heading(fig, "OpenNeuro human PVT secondary empirical validation")
+    fig.subplots_adjust(left=0.060, right=0.980, bottom=0.225, top=0.705, wspace=0.39)
+    fig.text(0.035, 0.940, "OpenNeuro human PVT secondary empirical validation",
+             ha="left", va="top", fontsize=13.5, fontweight="bold", color=NAVY)
 
     subject_panel(ax_a, mu, "Gaussian μ (ms)", rng)
     ax_a.set_xticks([0, 1], tick_labels)
@@ -606,7 +607,7 @@ def openneuro_figure(subjects: pd.DataFrame, summary: pd.DataFrame,
     ax_c.set_ylim(min(48, battery.min().min() - 5), max(107, upper_sd + 2))
     ax_c.set_yticks([50, 60, 70, 80, 90, 100])
     ax_c.axhline(100, color=SLATE, linewidth=0.8, linestyle=":", zorder=2)
-    openneuro_header(ax_c, "C", "Sleep restriction Mental Battery",
+    openneuro_header(ax_c, "C", "Rested-anchor Mental Battery",
                      f"ds000201 · N = {len(battery)} pairs",
                      f"{battery_delta:+.2f} pts, $d_z = {battery_dz:.3f}$, {p_text(battery_p)}")
     ceiling_count = np.isclose(battery["Rested"], 100, rtol=0, atol=1e-8).sum()
@@ -622,9 +623,9 @@ def openneuro_figure(subjects: pd.DataFrame, summary: pd.DataFrame,
         Line2D([0], [0], color=INK, marker="D", markerfacecolor=WHITE,
                markersize=4.4, label="Mean ± SD"),
     ]
-    fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.016),
+    fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.030),
                ncol=3, fontsize=8.5, handlelength=1.4, columnspacing=2.0)
-    save_figure(fig, "fig4_openneuro_validation")
+    save_figure(fig, "fig4_openneuro_validation", pad_inches=0.18)
 
 
 def main() -> None:
