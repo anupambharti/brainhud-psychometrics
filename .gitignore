@@ -30,3 +30,6 @@ Validation/python/data/
 
 # Manuscript verification scratch files
 Paper/tmp/
+
+# Private journal submission packages
+submissions/
