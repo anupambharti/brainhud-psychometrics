@@ -7,7 +7,7 @@
 BrainHUD is not a medical device. The Mental Battery score is an experimental wellness measure. Psychometric validity and the relationship between performance and sleep remain research questions.
 
 - Author: Anupam Bharti · [ORCID](https://orcid.org/0009-0001-8420-008X)
-- Preprint: [PsyArXiv](https://osf.io/preprints/psyarxiv/) DOI pending
+- **Preprint:** [Zenodo v2.0 (`10.5281/zenodo.25531279`)](https://doi.org/10.5281/zenodo.25531279) · [All versions (`10.5281/zenodo.25523167`)](https://doi.org/10.5281/zenodo.25523167)
 - License: [MIT](LICENSE), 2026
 - App: iOS 17+, Swift 5.9+ (Swift 5 language mode), SwiftUI, SwiftData
 - Bundle ID: `com.technoforbes.BrainHUD`
